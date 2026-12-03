@@ -12,14 +12,14 @@ import org.json.JSONObject;
 
 /** One cookie-free HTTP client per open site. Every redirect goes through the same destination policy. */
 final class WebTransport {
-    final Sites.Site site;
+    final Site site;
     final OkHttpClient client;
     private final String agent;
     private volatile boolean closed;
     private static final Set<String> HEADERS = new HashSet<>(
         Arrays.asList("accept", "accept-language", "content-type", "user-agent", "referer", "origin", "range"));
 
-    WebTransport(Sites.Site site, String agent) {
+    WebTransport(Site site, String agent) {
         this.site = site;
         this.agent = agent;
         client = new OkHttpClient.Builder()
@@ -27,7 +27,7 @@ final class WebTransport {
                      .followSslRedirects(false)
                      .dns(host -> {
                          List<InetAddress> ips = Dns.SYSTEM.lookup(host);
-                         boolean chosenLocal = site.url.host().equals(host)
+                         boolean chosenLocal = site.getUrl().host().equals(host)
                              && (host.equals("localhost") || host.indexOf(':') >= 0 || host.matches("[0-9.]+"));
                          if (!chosenLocal)
                              for (InetAddress ip : ips) {
@@ -48,14 +48,14 @@ final class WebTransport {
     }
     boolean allowed(HttpUrl url) {
         return url != null && url.username().isEmpty() && url.password().isEmpty()
-            && (site.owns(url) || (url.isHttps() && url.port() == 443 && !site.url.host().equals(url.host())));
+            && (site.owns(url) || (url.isHttps() && url.port() == 443 && !site.getUrl().host().equals(url.host())));
     }
     boolean playbackTarget(HttpUrl target) throws UnknownHostException {
         if (target == null || !target.username().isEmpty() || !target.password().isEmpty())
             return false;
         if (site.owns(target))
             return true;
-        if (site.url.host().equals(target.host()) || (target.port() != 443 && target.port() != 80))
+        if (site.getUrl().host().equals(target.host()) || (target.port() != 443 && target.port() != 80))
             return false;
         client.dns().lookup(target.host());
         return true;

@@ -37,3 +37,5 @@ keystore.properties
 /evidence/
 seal-plugin.gradle
 Sign-Plugin.ps1
+
+/.local/shots/
