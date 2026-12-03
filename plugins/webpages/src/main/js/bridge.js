@@ -121,7 +121,10 @@ function installWebpages(config) {
     if (ep.resolve || (!ep.url && !ep.playUrl)) return pushLink(fallback, title);
     return routeMedia(ep.url || ep.playUrl, title, {...ep, headers:ep.headers || p.headers || {}}, false);
   }
-  const viewport = () => ({width:innerWidth, height:innerHeight, safeTop:0, safeBottom:0, safeLeft:0, safeRight:0, chromeMode});
+  let safeBottom = config.safeBottom || 0;
+  const setSafeBottom = () => document.documentElement.style?.setProperty('--fm-safe-bottom', `${safeBottom}px`);
+  setSafeBottom();
+  const viewport = () => ({width:innerWidth, height:innerHeight, safeTop:0, safeBottom, safeLeft:0, safeRight:0, chromeMode});
   async function setChrome(o = {}) {
     await action('chrome', {hidden:['edge','immersive','fullscreen'].includes(o.mode), userGesture:!!navigator.userActivation?.isActive});
     return viewport();
@@ -141,9 +144,12 @@ function installWebpages(config) {
     try { if (typeof handler === 'function') handled = (await handler()) === true; }
     finally { await action('backResult', {id, handled}); }
   };
-  window.__webpagesChrome = full => {
+  window.__webpagesChrome = (full, inset = 0) => {
     const next = full ? 'immersive' : 'normal';
-    if (chromeMode === next) return;
+    const bottom = full ? 0 : inset;
+    if (chromeMode === next && bottom === safeBottom) return;
+    safeBottom = bottom;
+    setSafeBottom();
     chromeMode = next;
     window.dispatchEvent(new CustomEvent('fmviewport', {detail:viewport()}));
   };

@@ -10,6 +10,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.blur.hazeBlur
+import dev.chrisbanes.haze.blur.materials.HazeMaterials
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -83,30 +91,40 @@ private fun TabShell(registry: ExtensionRegistry, navigator: ExtensionNavigator)
     val state = rememberSaveableStateHolder()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val rail = maxWidth > maxHeight
+        val backdrop = rememberHazeState()
         var barHeight by remember { mutableIntStateOf(0) }
         val bottom = if (rail) 0.dp else with(LocalDensity.current) { barHeight.toDp() }
         Row(Modifier.fillMaxSize()) {
             if (rail) NavigationRail { tabs.forEach { tab -> NavigationRailItem(selected = current.id == tab.id,
                 onClick = { selected = tab.id }, icon = { Icon(if (current.id == tab.id) tab.active else tab.icon, tab.label) }, label = { Text(tab.label) }) } }
             Box(Modifier.fillMaxSize()) {
-                state.SaveableStateProvider(current.id) {
-                    when (current.id) {
-                        "home" -> DebugPage("插件调试", bottom = bottom) {
-                            Text("内容扩展", style = MaterialTheme.typography.titleMedium)
-                            Button(onClick = { navigator.openVod("sample", "sample-1", "示例影片", "") }) { Text("影片详情") }
-                            Button(onClick = { navigator.openTmdbDetail(550, true) }) { Text("TMDB 面板") }
-                            registry.preferredPlaySource()?.let { Text("首选站源：${it.sourceName}") }
-                        }
-                        "settings" -> DebugPage("设置", bottom = bottom) {
-                            for ((group, entries) in registry.settingsEntries.groupBy { it.group }) {
-                                Text(group, style = MaterialTheme.typography.titleMedium)
-                                for (row in entries) SettingsRow(row, navigator)
+                Box(Modifier.fillMaxSize().hazeSource(backdrop)) {
+                    state.SaveableStateProvider(current.id) {
+                        when (current.id) {
+                            "home" -> DebugPage("插件调试", bottom = bottom) {
+                                Text("内容扩展", style = MaterialTheme.typography.titleMedium)
+                                Button(onClick = { navigator.openVod("sample", "sample-1", "示例影片", "") }) { Text("影片详情") }
+                                Button(onClick = { navigator.openTmdbDetail(550, true) }) { Text("TMDB 面板") }
+                                registry.preferredPlaySource()?.let { Text("首选站源：${it.sourceName}") }
                             }
+                            "settings" -> DebugPage("设置", bottom = bottom) {
+                                for ((group, entries) in registry.settingsEntries.groupBy { it.group }) {
+                                    Text(group, style = MaterialTheme.typography.titleMedium)
+                                    for (row in entries) SettingsRow(row, navigator)
+                                }
+                            }
+                            else -> current.plugin?.content?.invoke(bottom)
                         }
-                        else -> current.plugin?.content?.invoke(bottom)
                     }
                 }
-                if (!rail) NavigationBar(Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeight = it.height }) {
+                if (!rail) NavigationBar(
+                    modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeight = it.height }
+                        .navigationBarsPadding().padding(horizontal = 12.dp, vertical = 4.dp)
+                        .clip(RoundedCornerShape(40.dp))
+                        .hazeBlur(HazeInput.Sources(backdrop), HazeMaterials.regular(MaterialTheme.colorScheme.surface)),
+                    containerColor = Color.Transparent,
+                    windowInsets = WindowInsets(0, 0, 0, 0),
+                ) {
                     tabs.forEach { tab -> NavigationBarItem(selected = current.id == tab.id, onClick = { selected = tab.id },
                         icon = { Icon(if (current.id == tab.id) tab.active else tab.icon, null) }, label = { Text(tab.label, maxLines = 1) }) }
                 }

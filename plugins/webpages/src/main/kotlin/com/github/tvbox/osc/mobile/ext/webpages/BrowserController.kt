@@ -3,16 +3,13 @@ package com.github.tvbox.osc.mobile.ext.webpages
 import android.app.Dialog
 import android.content.Intent
 import android.content.ActivityNotFoundException
-import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Build
 import android.util.Base64
-import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewTreeObserver
 import android.view.Window
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -57,18 +54,13 @@ import org.json.JSONObject
  * presentation window. The webview's own floating controls (ball + action card) are real
  * Compose (see [BrowserChrome]) hosted in a [ComposeView] inside [stage].
  *
- * Two-layer container, mirroring the original View implementation: [frame] is the stable
- * anchor embedded once via Compose's `AndroidView` and never reparented, so its position in the
- * host's layout stays a reliable reference point. [stage] holds the actual WebView + chrome and
- * is the piece that gets pulled out into a separate hardware-accelerated [Dialog] window (needed
- * because this reader lives inside a host tab rather than its own Activity, and rendering WebView
- * through Compose's clip can evict Chromium tiles). Reading position/visibility from `frame`
- * (rather than from `stage`, which moves) is what keeps the floating window correctly anchored.
+ * In a tab, the host composites [frame] underneath its own navigation. Only fullscreen
+ * reparents [stage] into a dialog; the WebView and its browsing session remain the same.
  */
 internal class BrowserController(
     private val host: android.content.Context,
     val site: Site,
-    private val nav: ExtensionNavigator,
+    private val navigator: () -> ExtensionNavigator,
     private val switchSite: () -> Unit,
     private val exit: () -> Unit,
     private val surfaceColor: Int,
@@ -81,30 +73,33 @@ internal class BrowserController(
     private val canGoBackState = mutableStateOf(false)
     val frame: FrameLayout = HostFrame(host, this)
     private val stage: FrameLayout = FrameLayout(host)
+    private val chrome: ComposeView
     val webView: WebView
     private val net: WebTransport
     private val legacyRaster: Boolean
+    private val inlineLayerType: Int
+        get() = if (legacyRaster) View.LAYER_TYPE_SOFTWARE else View.LAYER_TYPE_NONE
     private val prefix = "/.koreplay/" + UUID.randomUUID() + "/"
     private val origin: String = site.url.newBuilder().encodedPath("/").query(null).fragment(null).build().toString()
 
-    private var observed = false
-    private var shownFullscreen = false
-    private var normalVisibleBars = 0
+    @Volatile private var navigationInset = 0f
     private var fullPage = false
     private var backSequence = 0
+    var awaitingHostReturn = false
     private var pendingBack = 0
     private var closed = false
     private var fullVideo: View? = null
     private var fullCallback: WebChromeClient.CustomViewCallback? = null
     private var immersive: Dialog? = null
-    private val contentBounds = Rect()
-    private val followAnchor = ViewTreeObserver.OnPreDrawListener { syncWindow(); true }
 
     companion object {
         private val HEAD: Pattern = Pattern.compile("<head(?:\\s[^>]*)?>", Pattern.CASE_INSENSITIVE)
     }
 
     init {
+        // Cache the native subtree as a GPU layer. The host can sample the same rendered
+        // pixels for its glass navigation without drawing Chromium into a second canvas.
+        frame.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         frame.addView(stage, FrameLayout.LayoutParams(-1, -1))
         webView = object : WebView(host) {
             override fun onTouchEvent(event: android.view.MotionEvent): Boolean {
@@ -130,35 +125,38 @@ internal class BrowserController(
         }
         val abi = Build.SUPPORTED_ABIS[0]
         legacyRaster = abi.startsWith("x86") && major in 1..110
+        // Only old x86 WebViews need software tiles beneath the host's glass navigation.
+        // On phones software rasterization can stall the UI thread on image-heavy pages.
+        webView.setLayerType(inlineLayerType, null)
         webView.overScrollMode = View.OVER_SCROLL_NEVER
         stage.addView(webView, FrameLayout.LayoutParams(-1, -1))
         stage.setViewTreeLifecycleOwner(owners)
         stage.setViewTreeViewModelStoreOwner(owners)
         stage.setViewTreeSavedStateRegistryOwner(owners)
-        stage.addView(
-            ComposeView(host).apply {
-                // Default strategy (DisposeOnDetachedFromWindowOrReleasedCompositionContext) is
-                // fine here: `stage` is explicitly torn down and its owners destroyed in close(),
-                // so no custom lifecycle-tied disposal strategy is needed.
-                setContent {
-                    if (fullVisible.value) {
-                        BrowserChrome(
-                            hazeState = hazeState,
-                            canGoBack = canGoBackState.value,
-                            onBack = ::goBack,
-                            onReload = ::reload,
-                            onSwitchSite = switchSite,
-                            onExitFullscreen = {
-                                if (fullVideo != null) endFullscreen()
-                                setFullPage(false)
-                            },
-                        )
-                    }
+        chrome = ComposeView(host).apply {
+            visibility = View.GONE
+            // Default strategy (DisposeOnDetachedFromWindowOrReleasedCompositionContext) is
+            // fine here: `stage` is explicitly torn down and its owners destroyed in close(),
+            // so no custom lifecycle-tied disposal strategy is needed.
+            setContent {
+                if (fullVisible.value) {
+                    BrowserChrome(
+                        hazeState = hazeState,
+                        canGoBack = canGoBackState.value,
+                        onBack = ::goBack,
+                        onReload = ::reload,
+                        onSwitchSite = switchSite,
+                        onExitFullscreen = {
+                            if (fullVideo != null) endFullscreen()
+                            setFullPage(false)
+                        },
+                    )
                 }
-            },
-            FrameLayout.LayoutParams(-1, -1),
-        )
+            }
+        }
+        stage.addView(chrome, FrameLayout.LayoutParams(-1, -1))
         val settings: WebSettings = webView.settings
+        settings.offscreenPreRaster = !legacyRaster
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
         settings.allowFileAccess = false
@@ -169,6 +167,9 @@ internal class BrowserController(
         webView.webViewClient = object : WebViewClient() {
             override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
                 canGoBackState.value = view.canGoBack()
+            }
+            override fun onPageFinished(view: WebView, url: String?) {
+                notifyViewport()
             }
             override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
                 canGoBackState.value = view.canGoBack()
@@ -226,7 +227,7 @@ internal class BrowserController(
             val html = String(WebTransport.read(result.body()!!.byteStream(), 4 * 1024 * 1024), StandardCharsets.UTF_8)
             val head = HEAD.matcher(html)
             if (!head.find()) throw java.io.IOException("页面缺少 head")
-            val config = JSONObject().put("prefix", prefix).put("title", site.title)
+            val config = JSONObject().put("prefix", prefix).put("title", site.title).put("safeBottom", navigationInset.toDouble())
             val css = if (legacyRaster)
                 "<style>*,*::before,*::after{will-change:auto!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;scroll-behavior:auto!important}</style>"
             else ""
@@ -270,7 +271,7 @@ internal class BrowserController(
             if (op == "push" && address == null && !raw.startsWith("magnet:?xt=") && !raw.startsWith("ed2k://"))
                 return WebTransport.message(422, "text/plain", "不支持此分享地址")
         }
-        val task = FutureTask { !closed && apply(op, data) }
+        val task = FutureTask { !closed && frame.isAttachedToWindow && apply(op, data) }
         if (!stage.post(task)) return WebTransport.message(410, "text/plain", "页面已关闭")
         val accepted: Boolean
         try {
@@ -317,10 +318,10 @@ internal class BrowserController(
                 var title = d.optString("title").replace(Regex("[\\p{Cntrl}$]"), " ").trim()
                 if (title.isEmpty()) title = site.title
                 val directUrl = d.optString("url") + "@Headers=" + Uri.encode(filtered.toString()) + "@"
-                nav.openVod("push_fallback", "$title$$directUrl", title, "")
+                navigator().openVod("push_fallback", "$title$$directUrl", title, "")
             }
-            "search" -> nav.openSearch(d.optString("keyword"))
-            "vod" -> nav.openVod(d.optString("key"), d.optString("id"), d.optString("title"), d.optString("pic"))
+            "search" -> navigator().openSearch(d.optString("keyword"))
+            "vod" -> navigator().openVod(d.optString("key"), d.optString("id"), d.optString("title"), d.optString("pic"))
             "backResult" -> finishBack(d.optInt("id"), d.optBoolean("handled"))
             "back" -> {
                 if (fullPage) setFullPage(false)
@@ -330,6 +331,10 @@ internal class BrowserController(
             "toast" -> toast(d.optString("text"))
             "chrome" -> if (d.optBoolean("userGesture")) setFullPage(d.optBoolean("hidden"))
             else -> return false
+        }
+        if (op == "push" || op == "direct" || op == "vod" || op == "search") {
+            pendingBack = 0
+            awaitingHostReturn = true
         }
         return true
     }
@@ -361,134 +366,94 @@ internal class BrowserController(
         if (closed || fullPage == full) return
         fullPage = full
         updateChrome()
-        webView.evaluateJavascript("if(window.__webpagesChrome)window.__webpagesChrome($full);", null)
     }
 
     fun isFull(): Boolean = fullPage || fullVideo != null
 
+    fun setNavigationInset(bottom: Float) {
+        if (navigationInset == bottom) return
+        navigationInset = bottom
+        notifyViewport()
+    }
+
+    private fun notifyViewport() {
+        if (!closed) webView.evaluateJavascript("if(window.__webpagesChrome)window.__webpagesChrome(${isFull()},$navigationInset);", null)
+    }
+
     fun attach() {
-        if (!observed) {
-            frame.viewTreeObserver.addOnPreDrawListener(followAnchor)
-            observed = true
-        }
-        frame.post { syncWindow() }
+        if (closed) return
+        webView.onResume()
+        if (isFull()) frame.post { syncWindow() }
     }
 
     fun detach() {
-        if (observed && frame.viewTreeObserver.isAlive) frame.viewTreeObserver.removeOnPreDrawListener(followAnchor)
-        observed = false
+        pendingBack = 0
+        if (!closed) webView.onPause()
         releaseWindow()
     }
 
     fun onWindowVisibilityChanged(visibility: Int) {
-        if (visibility != View.VISIBLE) releaseWindow() else frame.post { syncWindow() }
+        if (visibility != View.VISIBLE) releaseWindow() else if (isFull()) frame.post { syncWindow() }
     }
 
     private fun updateChrome() {
-        val full = fullPage || fullVideo != null
-        fullVisible.value = full && !closed
+        fullVisible.value = isFull() && !closed
+        chrome.visibility = if (fullVisible.value) View.VISIBLE else View.GONE
         syncWindow()
+        notifyViewport()
     }
 
     private fun syncWindow() {
-        if (closed || !frame.isAttachedToWindow || frame.windowVisibility != View.VISIBLE || !frame.isShown) {
+        if (!isFull() || closed || !frame.isAttachedToWindow || frame.windowVisibility != View.VISIBLE || !frame.isShown) {
             releaseWindow()
             return
         }
-        val full = fullPage || fullVideo != null
-        if (!full && !frame.getGlobalVisibleRect(contentBounds)) {
-            releaseWindow()
-            return
+        if (immersive != null) return
+        val dialog = Dialog(host, android.R.style.Theme_Material_NoActionBar)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setCancelable(false)
+        dialog.setOnKeyListener { _, key, event ->
+            if (key != KeyEvent.KEYCODE_BACK) return@setOnKeyListener false
+            if (event.action == KeyEvent.ACTION_UP) goBack()
+            true
         }
-        val existing = immersive
-        if (existing == null) {
-            val dialog = Dialog(host, android.R.style.Theme_Material_NoActionBar)
-            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-            dialog.setCanceledOnTouchOutside(false)
-            dialog.setCancelable(false)
-            dialog.setOnKeyListener { _, key, event ->
-                if (key != KeyEvent.KEYCODE_BACK) return@setOnKeyListener false
-                if (event.action == KeyEvent.ACTION_UP) goBack()
-                true
-            }
-            (stage.parent as? ViewGroup)?.removeView(stage)
-            dialog.setContentView(stage)
-            val w = dialog.window!!
-            w.setBackgroundDrawable(ColorDrawable(surfaceColor))
-            w.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            w.addFlags(
-                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
-                    or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
-                    or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
-            )
-            w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-            if (Build.VERSION.SDK_INT >= 30) w.setDecorFitsSystemWindows(false)
-            immersive = dialog
-            applyWindowBounds(full, true)
-            dialog.show()
-            w.decorView.viewTreeObserver.addOnWindowFocusChangeListener { focused ->
-                if (focused && immersive === dialog && shownFullscreen) applySystemBars(w, true)
-            }
-            if (full) applySystemBars(w, true)
-        } else {
-            applyWindowBounds(full, false)
-        }
-    }
-
-    private fun applyWindowBounds(full: Boolean, first: Boolean) {
-        val window = immersive!!.window!!
-        val lp = window.attributes
-        val x = if (full) 0 else contentBounds.left
-        val y = if (full) 0 else contentBounds.top
-        val width = if (full) -1 else contentBounds.width()
-        val height = if (full) -1 else contentBounds.height()
-        if (!first && full == shownFullscreen && lp.x == x && lp.y == y && lp.width == width && lp.height == height) return
-        val modeChanged = first || shownFullscreen != full
-        shownFullscreen = full
+        (stage.parent as? ViewGroup)?.removeView(stage)
+        webView.setLayerType(View.LAYER_TYPE_NONE, null)
+        dialog.setContentView(stage)
+        val window = dialog.window!!
+        window.setBackgroundDrawable(ColorDrawable(surfaceColor))
+        window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        window.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        val params = window.attributes
+        params.width = WindowManager.LayoutParams.MATCH_PARENT
+        params.height = WindowManager.LayoutParams.MATCH_PARENT
         if (Build.VERSION.SDK_INT >= 30) {
-            lp.setFitInsetsTypes(0)
-            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-            if (modeChanged && (first || full)) {
-                val hostInsets = frame.rootWindowInsets
-                normalVisibleBars = WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars()
-                if (hostInsets != null) {
-                    if (!hostInsets.isVisible(WindowInsets.Type.statusBars())) normalVisibleBars = normalVisibleBars and WindowInsets.Type.statusBars().inv()
-                    if (!hostInsets.isVisible(WindowInsets.Type.navigationBars())) normalVisibleBars = normalVisibleBars and WindowInsets.Type.navigationBars().inv()
-                }
-            }
+            window.setDecorFitsSystemWindows(false)
+            params.setFitInsetsTypes(0)
+            params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         } else if (Build.VERSION.SDK_INT >= 28) {
-            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
-        lp.gravity = Gravity.TOP or Gravity.LEFT
-        lp.x = x
-        lp.y = y
-        lp.width = width
-        lp.height = height
-        window.attributes = lp
-        if (modeChanged) applySystemBars(window, full)
-    }
-
-    private fun applySystemBars(window: Window, full: Boolean) {
-        val decor = window.decorView
-        if (Build.VERSION.SDK_INT >= 30) {
-            val controller = window.insetsController ?: return
-            val bars = WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars()
-            controller.systemBarsBehavior = if (full) WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            else WindowInsetsController.BEHAVIOR_DEFAULT
-            if (full) controller.hide(bars)
-            else {
-                controller.show(normalVisibleBars)
-                controller.hide(bars and normalVisibleBars.inv())
-            }
-        } else {
-            @Suppress("DEPRECATION")
-            val hostFlags = frame.rootView.systemUiVisibility
-            @Suppress("DEPRECATION")
-            decor.systemUiVisibility = if (full)
-                hostFlags or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+        window.attributes = params
+        immersive = dialog
+        dialog.show()
+        fun hideSystemBars() {
+            if (Build.VERSION.SDK_INT >= 30) {
+                window.insetsController?.apply {
+                    systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    hide(WindowInsets.Type.systemBars())
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
                     View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
                     View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-            else hostFlags
+            }
+        }
+        hideSystemBars()
+        window.decorView.viewTreeObserver.addOnWindowFocusChangeListener { focused ->
+            if (focused && immersive === dialog) hideSystemBars()
         }
     }
 
@@ -498,7 +463,10 @@ internal class BrowserController(
         val parent = stage.parent
         if (parent is ViewGroup) parent.removeView(stage)
         old.dismiss()
-        if (!closed && stage.parent == null) frame.addView(stage, FrameLayout.LayoutParams(-1, -1))
+        if (!closed && stage.parent == null) {
+            webView.setLayerType(inlineLayerType, null)
+            frame.addView(stage, FrameLayout.LayoutParams(-1, -1))
+        }
     }
 
     private fun endFullscreen() {

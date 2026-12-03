@@ -38,6 +38,7 @@ dependencies {
     androidTestImplementation platform('androidx.compose:compose-bom:2026.09.00')
     androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
     androidTestImplementation 'androidx.test:runner:1.7.0'
+    androidTestImplementation 'org.nanohttpd:nanohttpd:2.3.1'
     androidTestImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
     modules.each { implementation project(it.path) }

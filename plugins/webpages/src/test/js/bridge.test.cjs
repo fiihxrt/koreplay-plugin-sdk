@@ -5,14 +5,14 @@ const path = require('node:path');
 const vm = require('node:vm');
 const script = fs.readFileSync(path.join(__dirname, '../../main/js/bridge.js'), 'utf8');
 
-function page(fetch) {
+function page(fetch, config = {}, styles = new Map()) {
   const location = new URL('https://page.example/');
-  const window = {fetch};
+  const window = {fetch, dispatchEvent() {}};
   const memory = new Map();
-  const context = {window, location, URL, URLSearchParams, Headers, TextEncoder, TextDecoder, Blob, btoa,
-    document: {documentElement: {classList: {add() {}}}},
+  const context = {window, location, config, innerWidth:420, innerHeight:800, CustomEvent:class {}, URL, URLSearchParams, Headers, TextEncoder, TextDecoder, Blob, btoa,
+    document: {documentElement: {classList: {add() {}}, style: {setProperty: (key,value) => styles.set(key,value)}}},
     localStorage: {getItem: k => memory.get(k) ?? null, setItem: (k,v) => memory.set(k,v), removeItem: k => memory.delete(k)}};
-  vm.runInNewContext(`(${script})({prefix:'/.koreplay/session/', title:'网页', domains:['media.example']})`, context);
+  vm.runInNewContext(`(${script})({prefix:'/.koreplay/session/', title:'网页', domains:['media.example'], ...config})`, context);
   return window;
 }
 
@@ -90,4 +90,14 @@ test('unresolved episodes are submitted as page links; resolved opaque streams s
   await win.fm.vodInline({episodes:[episode]});
   await win.fm.pan.play({type:'http',url:'https://unknown.example/share?id=a+b%2Fc'});
   assert.deepEqual(calls.map(c => [c.op,c.url]),[['push',episode.pageUrl],['direct','https://cdn.example/signed-stream'],['push','https://unknown.example/share?id=a+b%2Fc']]);
+});
+
+
+test('floating navigation clearance tracks the host and disappears in fullscreen', async () => {
+  const styles = new Map(), win = page(async () => new Response('true'), {safeBottom:74}, styles);
+  for (const [full, inset, expected] of [[false,74,74],[false,92,92],[true,92,0],[false,92,92]]) {
+    win.__webpagesChrome(full, inset);
+    assert.equal((await win.fm.ui.getViewport()).safeBottom, expected);
+    assert.equal(styles.get('--fm-safe-bottom'), `${expected}px`);
+  }
 });

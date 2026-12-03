@@ -1,6 +1,6 @@
 {
   "pluginId": "webpages",
-  "pluginVersion": "1.0.1",
+  "pluginVersion": "1.0.4",
   "title": "网页",
   "description": "从底部导航浏览网页，支持媒体资源、搜索与播放。",
   "requires": ["ui"],

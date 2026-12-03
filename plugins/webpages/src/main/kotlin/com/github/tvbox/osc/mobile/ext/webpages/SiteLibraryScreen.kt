@@ -61,6 +61,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.key
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import com.github.tvbox.osc.mobile.extension.ExtensionNavigator
@@ -70,7 +71,7 @@ import com.github.tvbox.osc.mobile.extension.ExtensionNavigator
  * plain OnBackPressedCallback. */
 internal class SiteLibraryState(
     private val context: Context,
-    private val nav: ExtensionNavigator,
+    var navigator: ExtensionNavigator,
     private val surfaceColor: Int,
 ) {
     private val prefs = context.getSharedPreferences("webpages.library", Context.MODE_PRIVATE)
@@ -85,7 +86,6 @@ internal class SiteLibraryState(
     var optionsTarget by mutableStateOf<Int?>(null)
     var editTarget by mutableStateOf<Int?>(null)
     var parentBack: (() -> Unit)? = null
-    private var closed = false
 
     init {
         var first = find(defaultUrl) ?: Sites.selected(context)
@@ -119,7 +119,7 @@ internal class SiteLibraryState(
         val next = BrowserController(
             host = context,
             site = site,
-            nav = nav,
+            navigator = { navigator },
             switchSite = { showSwitcher = true },
             exit = { fallbackBack() },
             surfaceColor = surfaceColor,
@@ -138,7 +138,6 @@ internal class SiteLibraryState(
     }
 
     fun close() {
-        closed = true
         controller?.close()
         controller = null
     }
@@ -229,7 +228,9 @@ internal fun SiteLibraryScreen(state: SiteLibraryState, modifier: Modifier = Mod
         Box(Modifier.fillMaxWidth().weight(1f)) {
             val controller = state.controller
             if (controller != null) {
-                AndroidView(factory = { controller.frame }, modifier = Modifier.fillMaxSize())
+                key(controller) {
+                    AndroidView(factory = { controller.frame }, modifier = Modifier.fillMaxSize())
+                }
             } else {
                 EmptySiteState(onAdd = { state.editTarget = -1 })
             }
