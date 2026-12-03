@@ -1,0 +1,13 @@
+package @PACKAGE@
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Home
+@IMPORTS@
+import com.github.tvbox.osc.mobile.extension.ExtensionRegistry
+import com.github.tvbox.osc.mobile.extension.MobileExtension
+
+class PluginEntry : MobileExtension {
+    override fun register(registry: ExtensionRegistry) {
+@ENTRIES@
+    }
+}

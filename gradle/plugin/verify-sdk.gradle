@@ -1,0 +1,27 @@
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+
+tasks.register('verifySdk') {
+    group = 'verification'
+    description = 'Checks that exported API libraries, compiler and contracts have not changed'
+    doLast {
+        def sha = { File input -> MessageDigest.getInstance('SHA-256').digest(input.bytes).encodeHex().toString() }
+        def inventory = new JsonSlurper().parse(file('sdk/libraries.json'))
+        inventory.each { entry ->
+            if (!(entry.file ==~ /[A-Za-z0-9._-]+\.jar/)) throw new GradleException('Invalid SDK library filename')
+            def library = file('sdk/libs/' + entry.file)
+            if (!library.isFile() || sha(library) != entry.sha256) throw new GradleException('SDK library changed or missing: ' + entry.file)
+        }
+        def actualNames = fileTree('sdk/libs') { include '*.jar' }.files.collect { it.name }.toSet()
+        if (actualNames != inventory.collect { it.file }.toSet()) throw new GradleException('Uncatalogued SDK libraries; export a clean SDK')
+        def compiler = new JsonSlurper().parse(file('sdk/tools/compiler.json'))
+        if (sha(file('sdk/tools/d8.jar')) != compiler.sha256) throw new GradleException('SDK DEX compiler changed')
+        def metadata = new JsonSlurper().parse(file('sdk/sdk.json'))
+        if (sha(file('sdk/contracts.json')) != metadata.hostContractSha256) throw new GradleException('SDK contracts changed; export a current SDK')
+        def host = new JsonSlurper().parse(file('sdk/contracts.json')).host
+        if (host.keySet() != ['applicationId', 'versionCode', 'hostApi', 'extensionApi'].toSet()) {
+            throw new GradleException('SDK host metadata may contain only the application ID and API versions')
+        }
+        logger.lifecycle('SDK API, library, compiler and contract hashes verified')
+    }
+}

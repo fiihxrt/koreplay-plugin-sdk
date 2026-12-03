@@ -1,0 +1,269 @@
+import org.jf.dexlib2.Opcodes
+import org.jf.dexlib2.dexbacked.DexBackedDexFile
+import org.jf.dexlib2.iface.instruction.ReferenceInstruction
+import org.jf.dexlib2.iface.reference.TypeReference
+import org.jf.dexlib2.iface.reference.MethodReference
+import org.jf.dexlib2.iface.reference.FieldReference
+import org.jf.dexlib2.immutable.reference.ImmutableMethodReference
+import org.jf.dexlib2.immutable.reference.ImmutableFieldReference
+import org.jf.dexlib2.rewriter.DexRewriter
+import org.jf.dexlib2.rewriter.Rewriter
+import org.jf.dexlib2.rewriter.RewriterModule
+import org.jf.dexlib2.rewriter.Rewriters
+import org.jf.dexlib2.writer.io.MemoryDataStore
+import org.jf.dexlib2.writer.pool.DexPool
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassVisitor
+import org.objectweb.asm.FieldVisitor
+import org.objectweb.asm.MethodVisitor
+import java.security.MessageDigest
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import java.util.zip.ZipFile
+
+buildscript {
+    repositories { mavenCentral() }
+    dependencies {
+        classpath 'org.smali:dexlib2:2.5.2'
+        classpath 'org.ow2.asm:asm:9.9.1'
+    }
+}
+
+class IndependentPluginTools {
+    static String sha(byte[] bytes) { MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString() }
+    static String pack(Collection<String> symbols) {
+        def output = new ByteArrayOutputStream()
+        new GZIPOutputStream(output).withCloseable { it.write(symbols.toSorted().join('\n').getBytes('UTF-8')) }
+        output.toByteArray().encodeBase64().toString()
+    }
+    static List<String> unpack(String encoded) {
+        if (!encoded) return []
+        new GZIPInputStream(new ByteArrayInputStream(encoded.decodeBase64())).withCloseable {
+            it.getText('UTF-8').readLines().findAll { it }
+        }
+    }
+    static byte[] zip(Map<String, byte[]> entries) {
+        def bytes = new ByteArrayOutputStream()
+        new ZipOutputStream(bytes).withCloseable { output ->
+            entries.sort().each { path, content ->
+                def entry = new ZipEntry(path); entry.time = 0
+                output.putNextEntry(entry); output.write(content); output.closeEntry()
+            }
+        }
+        bytes.toByteArray()
+    }
+    static Map<String, byte[]> normalizeStaticOwners(Map<String, byte[]> files, Map catalog, Collection<File> libraries) {
+        // Whole-host R8 removes Kotlin multifile facades after rebinding inherited
+        // static calls. Independent JVM-library builds preserve those references. Rebind
+        // only when the actual release exports the public static declaration and
+        // its public owner. Real type references and instance calls stay intact.
+        if (!catalog.host) return files
+        def runtime = [:]
+        (catalog.providers ?: [:]).values().each { encoded -> unpack(encoded).each { symbol ->
+            def parts = symbol.split('\\|', -1)
+            runtime[parts[0] + '|' + parts[1]] = Integer.parseInt(parts[2])
+        } }
+        def dexFiles = files.findAll { name, bytes -> name ==~ /classes\d*\.dex/ }.collectEntries { name, bytes ->
+            [(name): new DexBackedDexFile(Opcodes.forApi(26), bytes)]
+        }
+        def localTypes = dexFiles.values().collectMany { dex -> dex.classes.collect { it.type } }.toSet()
+        def jars = libraries.collect { new ZipFile(it) }
+        try {
+            def headers = [:]
+            def readHeader = { String owner ->
+                if (headers.containsKey(owner)) return headers[owner]
+                def header = null
+                if (owner.startsWith('L') && owner.endsWith(';')) {
+                    def path = owner.substring(1, owner.length() - 1) + '.class'
+                    for (ZipFile jar : jars) {
+                        def entry = jar.getEntry(path)
+                        if (entry == null) continue
+                        header = [parent: null, members: [:]]
+                        def current = header
+                        byte[] bytes = jar.getInputStream(entry).withCloseable { it.readAllBytes() }
+                        new ClassReader(bytes).accept(new ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                            @Override void visit(int version, int access, String name, String signature, String parent, String[] interfaces) {
+                                current.parent = parent ? 'L' + parent + ';' : null
+                            }
+                            @Override MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                                current.members['M|->' + name + descriptor] = access
+                                null
+                            }
+                            @Override FieldVisitor visitField(int access, String name, String descriptor, String signature, Object value) {
+                                current.members['F|->' + name + ':' + descriptor] = access
+                                null
+                            }
+                        }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES)
+                        break
+                    }
+                }
+                headers[owner] = header
+                return header
+            }
+            def resolved = [:]
+            def declaration = { String kind, String owner, String suffix ->
+                def key = kind + '|' + owner + suffix
+                if (resolved.containsKey(key)) return resolved[key]
+                def result = owner
+                if (!localTypes.contains(owner) && !runtime.containsKey('C|' + owner)) {
+                    def candidate = owner
+                    def visited = new HashSet<String>()
+                    while (candidate && visited.add(candidate) && !localTypes.contains(candidate)) {
+                        def header = readHeader(candidate)
+                        if (header == null) break
+                        def flags = header.members[kind + '|' + suffix]
+                        if (flags != null) {
+                            def runtimeFlags = runtime[kind + '|' + candidate + suffix]
+                            def classFlags = runtime['C|' + candidate]
+                            if ((flags & 0x0009) == 0x0009 && runtimeFlags != null &&
+                                (runtimeFlags & 0x0009) == 0x0009 && classFlags != null && (classFlags & 0x0001) != 0) result = candidate
+                            break
+                        }
+                        candidate = header.parent
+                    }
+                }
+                resolved[key] = result
+                return result
+            }
+            def rewriter = new DexRewriter(new RewriterModule() {
+                @Override Rewriter<MethodReference> getMethodReferenceRewriter(Rewriters rewriters) {
+                    return { MethodReference reference ->
+                        def owner = reference.definingClass
+                        def target = declaration('M', owner, reference.toString().substring(owner.length()))
+                        target == owner ? reference : new ImmutableMethodReference(target, reference.name, reference.parameterTypes, reference.returnType)
+                    } as Rewriter<MethodReference>
+                }
+                @Override Rewriter<FieldReference> getFieldReferenceRewriter(Rewriters rewriters) {
+                    return { FieldReference reference ->
+                        def owner = reference.definingClass
+                        def target = declaration('F', owner, reference.toString().substring(owner.length()))
+                        target == owner ? reference : new ImmutableFieldReference(target, reference.name, reference.type)
+                    } as Rewriter<FieldReference>
+                }
+            })
+            def result = new LinkedHashMap<String, byte[]>(files)
+            dexFiles.each { name, dex ->
+                def data = new MemoryDataStore()
+                try {
+                    DexPool.writeTo(data, rewriter.dexFileRewriter.rewrite(dex))
+                    result[name] = data.data
+                } finally { data.close() }
+            }
+            return result
+        } finally { jars.each { it.close() } }
+    }
+    static Map contracts(Map<String, byte[]> files, Map catalog, String pluginId, File androidJar) {
+        def types = [:], exports = new TreeSet<String>()
+        files.findAll { name, bytes -> name ==~ /classes\d*\.dex/ }.each { name, bytes ->
+            new DexBackedDexFile(Opcodes.forApi(26), bytes).classes.each { type ->
+                if (types.put(type.type, type) != null) throw new GradleException('Duplicate extension class: ' + type.type)
+                exports.add('C|' + type.type + '|' + (type.accessFlags & 0x761f) + '|' + type.superclass + '|' + type.interfaces.toList().sort().join(','))
+                type.methods.each { exports.add('M|' + it.toString() + '|' + (it.accessFlags & 0x041f)) }
+                type.fields.each { exports.add('F|' + it.toString() + '|' + (it.accessFlags & 0x001f)) }
+            }
+        }
+        def expectedEntry = 'Lcom/github/tvbox/osc/mobile/ext/' + pluginId + '/PluginEntry;'
+        if (!types.containsKey(expectedEntry)) throw new GradleException('Missing extension entry: ' + expectedEntry)
+        def ownPrefix = 'Lcom/github/tvbox/osc/mobile/ext/' + pluginId + '/'
+        def foreignTypes = types.keySet().findAll { !it.startsWith(ownPrefix) }
+        if (!foreignTypes.isEmpty()) throw new GradleException('Plugin classes must stay in their own namespace: ' + foreignTypes.take(10).join(', '))
+        def index = [:], ancestors = [:]
+        def platformTypes = new HashSet<String>()
+        new ZipFile(androidJar).withCloseable { zip ->
+            zip.entries().each { entry ->
+                if (!entry.name.endsWith('.class')) return
+                byte[] bytes = zip.getInputStream(entry).withCloseable { it.readAllBytes() }
+                new ClassReader(bytes).accept(new ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                    String owner
+                    @Override void visit(int version, int access, String name, String signature, String parent, String[] interfaces) {
+                        owner = 'L' + name + ';'
+                        platformTypes.add(owner)
+                        ancestors[owner] = ((parent ? [parent] : []) + interfaces.toList()).collect { 'L' + it + ';' }
+                    }
+                    @Override MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                        index['M|' + owner + '->' + name + descriptor] = [provider: 'android']
+                        null
+                    }
+                    @Override FieldVisitor visitField(int access, String name, String descriptor, String signature, Object value) {
+                        index['F|' + owner + '->' + name + ':' + descriptor] = [provider: 'android']
+                        null
+                    }
+                }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES)
+            }
+        }
+        (catalog.providers ?: [:]).each { provider, encoded ->
+            unpack(encoded).each { symbol ->
+                def pieces = symbol.split('\\|', -1)
+                def key = pieces[0] + '|' + pieces[1]
+                if (pieces[0] == 'C') ancestors[pieces[1]] = ([pieces[3]] + pieces[4].split(',').toList()).findAll { it && it != 'null' }
+                def previous = index[key]
+                if (previous != null && previous.provider != 'android' && previous.symbol != symbol) throw new GradleException('SDK providers disagree about ' + key)
+                index[key] = [provider: provider, symbol: symbol]
+            }
+        }
+        types.each { name, type -> ancestors[name] = ([type.superclass] + type.interfaces).findAll { it } }
+        def imports = [:].withDefault { new TreeSet<String>() }
+        def missing = new TreeSet<String>()
+        def platform = { String name -> platformTypes.contains(name) }
+        def needType = { String name ->
+            while (name.startsWith('[')) name = name.substring(1)
+            if (name.length() == 1 || types.containsKey(name) || platform(name)) return
+            def found = index['C|' + name]
+            if (found == null) missing.add(name)
+            else imports[found.provider].add(found.symbol)
+        }
+        def resolve
+        resolve = { String kind, String owner, String suffix, Set visited ->
+            if (!visited.add(owner)) return null
+            def found = index[kind + '|' + owner + suffix]
+            if (found != null) return found
+            if (types.containsKey(owner)) {
+                def local = kind == 'M' ? types[owner].methods : types[owner].fields
+                if (local.any { it.toString() == owner + suffix }) return [provider: pluginId]
+            }
+            for (String parent : ancestors[owner] ?: []) {
+                def inherited = resolve(kind, parent, suffix, visited)
+                if (inherited != null) return inherited
+            }
+            return null
+        }
+        types.each { name, type ->
+            ([type.superclass] + type.interfaces).findAll { it }.each { needType(it) }
+            type.fields.each { needType(it.type) }
+            type.methods.each { method ->
+                needType(method.returnType)
+                method.parameterTypes.each { needType(it.toString()) }
+                method.implementation?.tryBlocks?.each { block -> block.exceptionHandlers.each { handler ->
+                    if (handler.exceptionType) needType(handler.exceptionType)
+                } }
+                method.implementation?.instructions?.each { instruction ->
+                    if (!(instruction instanceof ReferenceInstruction)) return
+                    def reference = instruction.reference
+                    if (reference instanceof TypeReference) needType(reference.type)
+                    if (reference instanceof MethodReference || reference instanceof FieldReference) {
+                        def owner = reference.definingClass
+                        needType(owner)
+                        if (reference instanceof MethodReference) {
+                            needType(reference.returnType)
+                            reference.parameterTypes.each { needType(it.toString()) }
+                        } else needType(reference.type)
+                        def kind = reference instanceof MethodReference ? 'M' : 'F'
+                        def suffix = reference.toString().substring(owner.length())
+                        def found = resolve(kind, owner, suffix, new HashSet())
+                        if (found?.provider != null && !(found.provider in [pluginId, 'android'])) imports[found.provider].add(found.symbol)
+                        else if (found == null && !platform(owner) && !owner.startsWith('[')) {
+                            missing.add(kind + '|' + reference.toString())
+                        }
+                    }
+                }
+            }
+        }
+        if (!missing.isEmpty()) throw new GradleException('SDK runtime does not export required symbols. Export a current SDK or remove private/new API calls:\n' + missing.take(30).join('\n'))
+        return [exports: pack(exports), imports: imports.collectEntries { provider, symbols -> [(provider): pack(symbols)] }, resources: pack([])]
+    }
+}
+
+// Expose the SDK-matched verifier to the distribution tasks of this module.
+ext.dexTools = IndependentPluginTools

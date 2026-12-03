@@ -1,0 +1,25 @@
+// The debug APK supplies the same network libraries as the official host.
+dependencies {
+    runtimeOnly 'com.squareup.okhttp3:okhttp:3.12.11'
+    runtimeOnly 'com.squareup.okio:okio:3.18.1'
+}
+
+// WebView startup code must travel inside the plugin DEX in both debug and release builds.
+def source = layout.projectDirectory.file('src/main/js/bridge.js')
+def generated = layout.buildDirectory.dir('generated/source/bridge')
+def generateBridge = tasks.register('generatePageScript') {
+    inputs.file(source)
+    outputs.dir(generated)
+    doLast {
+        def output = generated.get().file('com/github/tvbox/osc/mobile/ext/webpages/PageScript.java').asFile
+        output.parentFile.mkdirs()
+        def encoded = source.asFile.bytes.encodeBase64().toString()
+        output.setText("""package com.github.tvbox.osc.mobile.ext.webpages;
+final class PageScript {
+    static final String CODE = new String(android.util.Base64.decode(\"${encoded}\", 0), java.nio.charset.StandardCharsets.UTF_8);
+}
+""", 'UTF-8')
+    }
+}
+sourceSets.main.java.srcDir(generateBridge)
+tasks.named('compileKotlin') { dependsOn generateBridge }

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "sdkVersion": "1.0.0",
+  "minSdk": 26,
+  "compileSdk": 37,
+  "kotlinVersion": "2.4.21",
+  "extensionApi": 1,
+  "publicApi": "com.github.tvbox.osc.mobile.extension",
+  "examplePluginId": "demo",
+  "contractsAvailable": true,
+  "hostContractSha256": "1247acf1710eb9276589a4c89362a3b04ebddd9fecf1a852ab761329eb8e0bc1"
+}

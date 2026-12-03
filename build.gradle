@@ -1,0 +1,31 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+buildscript {
+    repositories { gradlePluginPortal(); mavenCentral(); google() }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:9.3.0'
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21'
+        classpath 'org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.4.21'
+    }
+}
+apply plugin: 'base'
+ext.pluginJvmTarget = JvmTarget.JVM_11
+apply from: 'gradle/plugin/verify-sdk.gradle'
+apply from: 'gradle/plugin/new-plugin.gradle'
+
+// Plugins expose JVM bytecode to the debug app and compile against the same SDK for release.
+configure(project(':plugins').subprojects) {
+    apply from: rootProject.file('gradle/plugin/module.gradle')
+}
+
+// The root lifecycle builds the developer deliverables without issuance credentials or a device.
+def pluginModules = project(':plugins').subprojects
+tasks.named('assemble') {
+    dependsOn ':dev-host:assembleDebug'
+    dependsOn pluginModules.collect { "${it.path}:preparePlugin" }
+}
+tasks.named('check') {
+    dependsOn ':verifySdk'
+    dependsOn pluginModules.collect { "${it.path}:test" }
+    dependsOn pluginModules.collect { "${it.path}:validatePluginContracts" }
+}

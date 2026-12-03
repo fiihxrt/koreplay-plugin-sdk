@@ -1,0 +1,3 @@
+        registry.navTab(NavTab("@ID@.tab", @TITLE@, Icons.Outlined.Home, Icons.Outlined.Home, 70) { inset ->
+            PluginScreen(inset)
+        })

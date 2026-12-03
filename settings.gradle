@@ -1,0 +1,11 @@
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+rootProject.name = 'KoreplayPluginStudio'
+include ':dev-host', ':plugins'
+file('plugins').listFiles().findAll { it.isDirectory() && new File(it, 'plugin.json').isFile() }.sort { it.name }.each { dir ->
+    def manifest = new groovy.json.JsonSlurper().parse(new File(dir, 'plugin.json'))
+    if (!(dir.name ==~ /[a-z][a-z0-9]{0,39}/) || manifest.pluginId != dir.name) {
+        throw new GradleException("Plugin directory and pluginId must match: ${dir.name}")
+    }
+    include ":plugins:${dir.name}"
+}

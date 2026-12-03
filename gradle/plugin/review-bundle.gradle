@@ -1,0 +1,56 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+def dexTools = project.ext.dexTools
+
+def pluginSpec = { ->
+    def spec = new JsonSlurper().parse(file('plugin.json'))
+    if (spec.pluginId != project.name) throw new GradleException('Plugin ID must match module: ' + project.path)
+    if (!(spec.pluginId ==~ /[a-z][a-z0-9]{0,39}/)) throw new GradleException('Invalid pluginId')
+    if (!(spec.pluginVersion ==~ /\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?/)) throw new GradleException('Use a semantic pluginVersion')
+    if (!spec.title || !spec.abis || spec.abis.any { !(it in ['arm64-v8a', 'armeabi-v7a']) }) throw new GradleException('title and supported abis are required')
+    if ((spec.requires ?: []).any { !(it instanceof String) || !(it ==~ /[a-z][a-z0-9]{0,39}/) }) throw new GradleException('Invalid dependency id')
+    if ((spec.requires ?: []).contains(spec.pluginId)) throw new GradleException('A plugin cannot depend on itself')
+    if ((spec.capabilities ?: []).any { !(it instanceof String) || !it.trim() }) throw new GradleException('Capabilities must be non-empty strings')
+    return spec
+}
+
+def payloadFiles = { ->
+    def entries = fileTree(layout.buildDirectory.dir('plugin-dex')) { include 'classes*.dex' }
+        .files.collectEntries { [(it.name): it.bytes] }
+    if (entries.isEmpty()) throw new GradleException('No compiled DEX; run dexPlugin')
+    def catalog = new JsonSlurper().parse(rootProject.file('sdk/contracts.json'))
+    dexTools.normalizeStaticOwners(entries, catalog, rootProject.fileTree('sdk/libs') { include '*.jar' }.files)
+}
+
+tasks.register('preparePlugin') {
+    group = 'distribution'
+    description = 'Creates an unsigned review bundle without requiring issuer credentials'
+    dependsOn 'validatePluginContracts'
+    doLast {
+        def spec = pluginSpec()
+        def entries = payloadFiles()
+        entries['plugin-request.json'] = JsonOutput.prettyPrint(JsonOutput.toJson(spec)).getBytes('UTF-8')
+        entries['sdk-contracts.json'] = rootProject.file('sdk/contracts.json').bytes
+        def output = layout.buildDirectory.file('distribution/' + spec.pluginId + '-' + spec.pluginVersion + '.unsigned.zip').get().asFile
+        output.parentFile.mkdirs()
+        output.bytes = dexTools.zip(entries)
+        logger.lifecycle('Unsigned review bundle: ' + output)
+    }
+}
+
+tasks.register('validatePluginContracts') {
+    group = 'verification'
+    description = 'Checks real DEX imports against the exported host/runtime contracts without signing'
+    dependsOn ':verifySdk'
+    dependsOn 'dexPlugin'
+    doLast {
+        def spec = pluginSpec()
+        def catalog = new JsonSlurper().parse(rootProject.file('sdk/contracts.json'))
+        if (!catalog.host) throw new GradleException('The SDK snapshot has no host contracts')
+        def result = dexTools.contracts(payloadFiles(), catalog, spec.pluginId, project.ext.androidPlatformJar)
+        def undeclared = result.imports.keySet() - (['host'] + (spec.requires ?: []))
+        if (undeclared) throw new GradleException('Declare imported providers in plugin.json requires: ' + undeclared)
+        logger.lifecycle('Verified plugin imports from: ' + result.imports.keySet().sort().join(', '))
+    }
+}

@@ -1,0 +1,41 @@
+import groovy.json.JsonOutput
+
+tasks.register('newPlugin') {
+    group = 'plugin development'
+    description = 'Creates a plugin: -Pid=notes -Ptitle=笔记 -Pentry=tab|settings|both'
+    doLast {
+        def id = providers.gradleProperty('id').getOrElse('')
+        def title = providers.gradleProperty('title').getOrElse(id)
+        def entry = providers.gradleProperty('entry').getOrElse('tab')
+        if (!(id ==~ /[a-z][a-z0-9]{0,39}/) || id in ['ui','java','python','node','quickjs','ijk','media3','core','host','shared']) {
+            throw new GradleException('Choose a unique lowercase plugin ID, beginning with a letter (max 40 characters).')
+        }
+        if (!(entry in ['tab','settings','both']) || !title.trim() || title.contains('\n') || title.contains('\r')) {
+            throw new GradleException('Provide a one-line title and entry=tab, settings or both.')
+        }
+        def directory = file("plugins/$id")
+        if (!directory.mkdir()) throw new GradleException('Plugin directory already exists or cannot be created: ' + id)
+        def pkg = "com.github.tvbox.osc.mobile.ext.$id"
+        def kt = new File(directory, 'src/main/kotlin/' + pkg.replace('.', '/'))
+        kt.mkdirs()
+        def quoted = JsonOutput.toJson(title).replace('$', '\\$')
+        def imports = []
+        if (entry != 'tab') imports.addAll(['androidx.compose.ui.graphics.Color', 'androidx.compose.ui.unit.dp',
+            'com.github.tvbox.osc.mobile.extension.ExtensionPage', 'com.github.tvbox.osc.mobile.extension.SettingsEntry'])
+        if (entry != 'settings') imports.add('com.github.tvbox.osc.mobile.extension.NavTab')
+        def bindings = [PACKAGE:pkg, ID:id, TITLE:quoted, IMPORTS:imports.collect { 'import ' + it }.join('\n')]
+        def template = { String name ->
+            def text = file("tools/templates/${name}.kt.template").getText('UTF-8')
+            bindings.each { k, v -> text = text.replace('@' + k + '@', v) }
+            text
+        }
+        def registrations = []
+        if (entry != 'tab') registrations << template('settings').stripTrailing()
+        if (entry != 'settings') registrations << template('tab').stripTrailing()
+        new File(kt, 'PluginEntry.kt').setText(template('PluginEntry').replace('@ENTRIES@', registrations.join('\n')), 'UTF-8')
+        new File(kt, 'PluginScreen.kt').setText(template('PluginScreen'), 'UTF-8')
+        def meta = [pluginId:id, pluginVersion:'1.0.0', title:title, description:'', requires:['ui'], capabilities:[], abis:['arm64-v8a','armeabi-v7a']]
+        new File(directory, 'plugin.json').setText(JsonOutput.prettyPrint(JsonOutput.toJson(meta), true) + '\n', 'UTF-8')
+        logger.lifecycle("Created plugins/$id. Sync Gradle, then run dev-host. Edit ${rootProject.relativePath(new File(kt, 'PluginScreen.kt'))}.")
+    }
+}

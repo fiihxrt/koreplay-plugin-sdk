@@ -1,0 +1,9 @@
+{
+  "pluginId": "demo",
+  "pluginVersion": "1.1.1",
+  "title": "计算器 Demo",
+  "description": "通用扩展 SDK 示例：计算器、导航 Tab、设置入口及公开接口演示",
+  "requires": ["ui"],
+  "capabilities": [],
+  "abis": ["arm64-v8a", "armeabi-v7a"]
+}

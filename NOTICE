@@ -1,0 +1,52 @@
+Koreplay
+Copyright (C) 2026 劈卡
+
+本仓库中的移动端实现（app-mobile）、对 core 的修改、构建脚本与测试代码
+由上述版权人创作，以 GNU Affero General Public License v3.0 授权，全文见 LICENSE。
+
+本项目包含来自 TVBoxOS 的代码：
+  TVBoxOS  https://github.com/q215613905/TVBoxOS
+  版权归 jun 及各贡献者所有，以 GNU Affero General Public License v3.0 授权。
+  其中 core/src/main/java/com/github/tvbox/osc/util/M3u8.java 随 TVBoxOS 基线
+  引入，文件头标注作者 asdfgh、FongMi，基于 https://github.com/FongMi/TV。
+
+移动端 Media3 播放内核（third_party/media3）不属于本项目原创，由以下来源组成：
+  AndroidX Media3 1.11.1  https://github.com/androidx/media/tree/1.11.1
+    版权归 The Android Open Source Project 所有，以 Apache License 2.0 授权。
+  FongMi/media  https://github.com/FongMi/media
+    固定于提交 3c2cbe8ac742c2fe15eff52f03eeb3b1b648848d。androidx/media 的分支，
+    以 Apache License 2.0 授权。FFmpeg 解码、杜比视界输出、ISO 光盘播放、
+    PGS 与 ASS 字幕增强及新增格式解析等功能来自该分支。
+  FFmpeg、libplacebo 预编译库取自 https://github.com/FongMi/mpv-android 构建产物：
+    FFmpeg     https://github.com/FongMi/FFmpeg      GPL v3 或更高版本
+    libplacebo https://github.com/FongMi/libplacebo  LGPL 2.1 或更高版本
+    dav1d      https://github.com/videolan/dav1d     BSD 2-Clause
+  本项目对上述源码的修改见 tools/media3-import/local-adaptations.patch，
+  逐文件来源哈希见 third_party/media3/upstream-manifest.json，原生库来源与哈希见
+  third_party/media3/libraries/decoder_ffmpeg/src/main/assets/licenses/mobile-media3/。
+  分发时须保留上述许可证文本，并按 GPL / LGPL 要求提供对应源码与构建材料。
+
+PeekPro 为本项目作者的 Flutter 客户端，
+作为移动端的设计基准；其源码不在本仓库内，也不在本项目的授权范围内。
+移动端未复制 PeekPro 的 Dart 源码，界面与逻辑以 Kotlin 重新实现。以下内容
+直接取自或参考 PeekPro：
+  app-mobile/src/main/assets/fonts/custom_icon.ttf  原样复制，由 Fontello 生成
+  app-mobile/src/main/assets/nodejs/service_manager.cjs、worker_entry.cjs
+    参考 PeekPro 同名脚本重写，保留部分相同代码段
+
+Node.js 运行时（libnode.so，v24.22.1）以 MIT 许可授权，https://nodejs.org 。
+ARM64 版本由 tools/build-libnode.sh 从官方源码编译；ARM32 版本为
+nodejs-mobile 项目的预编译产物。
+
+Node.js 项目管理运行时包含未经修改的 npm 10.9.2 官方发布包，采用 Artistic-2.0 许可。
+npm 及其随包依赖的完整许可证保留在 assets/nodejs/npm.tgz 内；来源和校验值记录于
+assets/nodejs/npm-package.json。来源：https://registry.npmjs.org/npm/-/npm-10.9.2.tgz 。
+
+Node 配置中心前端库原样存放于 app-mobile/src/main/assets/nodejs/web-libs，
+版本与哈希见 manifest.json：React / ReactDOM 18.2.0、antd 5.25.0、
+axios 0.26.0、dayjs 1.10.8，均以 MIT 许可授权。
+
+本产品使用 TMDB API，但未获得 TMDB 的认可或认证。
+
+第三方组件（IjkPlayer、ExoPlayer、doikki、Haze、Coil、QuickJS、Chaquopy、
+master.flame 弹幕库等）遵循各自原始许可，详见对应模块与依赖声明。

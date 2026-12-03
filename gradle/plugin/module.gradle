@@ -1,0 +1,64 @@
+apply plugin: 'org.jetbrains.kotlin.jvm'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+composeCompiler { includeSourceInformation = false }
+
+def androidRoot = providers.environmentVariable('ANDROID_HOME').orElse(providers.environmentVariable('ANDROID_SDK_ROOT')).orNull
+def local = new Properties()
+if (rootProject.file('local.properties').exists()) rootProject.file('local.properties').withInputStream { local.load(it) }
+if (!androidRoot) androidRoot = local.getProperty('sdk.dir')
+if (!androidRoot) throw new GradleException('Set ANDROID_HOME or sdk.dir in local.properties to your Android SDK')
+def platformFolder = new File(androidRoot, 'platforms').listFiles()?.findAll {
+    it.name == 'android-37' || it.name ==~ /android-37\.\d+/
+}?.sort { it.name }?.last()
+if (platformFolder == null) throw new GradleException('Install Android SDK platform 37 (android-37 or android-37.0)')
+def platform = new File(platformFolder, 'android.jar')
+if (!platform.isFile()) throw new GradleException('Android SDK platform is incomplete: ' + platform)
+ext.androidPlatformJar = platform
+
+kotlin { compilerOptions { jvmTarget.set(rootProject.ext.pluginJvmTarget) } }
+java { sourceCompatibility = JavaVersion.VERSION_11; targetCompatibility = JavaVersion.VERSION_11 }
+dependencies {
+    compileOnly files(platform)
+    compileOnly rootProject.fileTree('sdk/libs') { include '*.jar' }
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.jetbrains.kotlin:kotlin-stdlib:2.4.21'
+    testCompileOnly files(platform)
+    testCompileOnly rootProject.fileTree('sdk/libs') { include '*.jar' }
+}
+
+tasks.named('compileKotlin') { dependsOn ':verifySdk' }
+tasks.register('dexPlugin', JavaExec) {
+    group = 'build'
+    description = 'Shrinks and compiles this extension to Android DEX; host libraries remain compileOnly'
+    dependsOn ':verifySdk', 'jar'
+    def compiler = rootProject.file('sdk/tools/d8.jar')
+    if (!compiler.isFile()) throw new GradleException('SDK has no matched R8/D8 compiler; ask the issuer to export a current SDK')
+    classpath files(compiler)
+    mainClass = 'com.android.tools.r8.R8'
+    maxHeapSize = '2g'
+    def dexDir = layout.buildDirectory.dir('plugin-dex')
+    outputs.dir dexDir
+    inputs.file platform
+    inputs.file tasks.named('jar').flatMap { it.archiveFile }
+    inputs.files rootProject.fileTree('sdk/libs') { include '*.jar' }
+    inputs.file rootProject.file('gradle/plugin/plugin-rules.pro')
+    doFirst {
+        dexDir.get().asFile.mkdirs()
+        dexDir.get().asFile.listFiles()?.findAll { it.isFile() && it.name ==~ /classes\d*\.dex/ }?.each {
+            if (!it.delete()) throw new GradleException('Cannot replace old DEX: ' + it)
+        }
+        def d8Arguments = ['--release', '--min-api', '26', '--lib', platform.absolutePath,
+                '--pg-conf', rootProject.file('gradle/plugin/plugin-rules.pro').absolutePath,
+                '--output', dexDir.get().asFile.absolutePath]
+        rootProject.fileTree('sdk/libs') { include '*.jar' }.files.sort { it.name }.each { library ->
+            d8Arguments += ['--lib', library.absolutePath]
+        }
+        d8Arguments += [tasks.named('jar').get().archiveFile.get().asFile.absolutePath]
+        def argumentFile = layout.buildDirectory.file('d8-arguments.txt').get().asFile
+        argumentFile.setText(d8Arguments.join('\n'), 'UTF-8')
+        args = ['@' + argumentFile.absolutePath]
+    }
+}
+
+apply from: rootProject.file('gradle/plugin/dex-contracts.gradle')
+apply from: rootProject.file('gradle/plugin/review-bundle.gradle')

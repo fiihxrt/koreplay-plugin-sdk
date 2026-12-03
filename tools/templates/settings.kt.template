@@ -1,0 +1,3 @@
+        registry.page(ExtensionPage("@ID@.page") { back -> PluginScreen(0.dp, back) })
+        registry.settingsEntry(SettingsEntry("@ID@.settings", "其他", @TITLE@, Icons.Outlined.Home, Color.Gray,
+            onClick = { it.openPage("@ID@.page") }))

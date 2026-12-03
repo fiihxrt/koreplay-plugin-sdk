@@ -1,0 +1,19 @@
+package @PACKAGE@
+
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+@Composable
+internal fun PluginScreen(bottomPadding: Dp, back: (() -> Unit)? = null) {
+    Column(Modifier.statusBarsPadding().padding(bottom = bottomPadding).padding(16.dp)) {
+        Text(@TITLE@)
+        if (back != null) TextButton(onClick = back) { Text("返回") }
+    }
+}

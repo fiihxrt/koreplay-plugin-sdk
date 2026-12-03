@@ -1,0 +1,897 @@
+[
+    {
+        "file": "koreplay-api.jar",
+        "sha256": "be0c5385018fdf3317ca778cfae51a2ebae7777825cf0810442e0f90b8eb2359",
+        "sourceArtifact": "public-extension-api"
+    },
+    {
+        "file": "51bf7088c8a1-appcompat-1.3.0-api.jar",
+        "sha256": "51bf7088c8a1c910f5973dad88b76c3d4f76d0b76ec8342663cd16c793117f02",
+        "sourceArtifact": "appcompat-1.3.0-api.jar"
+    },
+    {
+        "file": "b45f53fad61a-classes.jar",
+        "sha256": "b45f53fad61a581201c2c5865ee0120849933e90a65926d19d9f2aca6f7ab538",
+        "sourceArtifact": "classes.jar"
+    },
+    {
+        "file": "ca2d9c624bb9-classes.jar",
+        "sha256": "ca2d9c624bb99ba31812ad384e9cd3d77299ce3059fffceeb97fcf388b48b00b",
+        "sourceArtifact": "classes.jar"
+    },
+    {
+        "file": "87b0c92926cd-classes.jar",
+        "sha256": "87b0c92926cd47e2f2a013c997392305f3f41290e3e38e7a2321451e5f537ae9",
+        "sourceArtifact": "classes.jar"
+    },
+    {
+        "file": "66141bb51009-classes.jar",
+        "sha256": "66141bb51009c9709f049bef6e858ecb9cf3166d989fdcea2f271ac85d736b0f",
+        "sourceArtifact": "classes.jar"
+    },
+    {
+        "file": "d71a87fffd13-classes.jar",
+        "sha256": "d71a87fffd132ea22491ab287fc5c128674638bacb6d33701dba52b73856a8c5",
+        "sourceArtifact": "classes.jar"
+    },
+    {
+        "file": "a5ad06815e7e-classes.jar",
+        "sha256": "a5ad06815e7e2ebfef43316e224e4dba0d45b2795c2f2da324cce394e2066034",
+        "sourceArtifact": "classes.jar"
+    },
+    {
+        "file": "0759fd455043-classes.jar",
+        "sha256": "0759fd455043bdfeb911cc0dad57fbff9cbcabe983406020dd83d57ef99a71d1",
+        "sourceArtifact": "classes.jar"
+    },
+    {
+        "file": "1063ae90f611-classes.jar",
+        "sha256": "1063ae90f61189a380374bc241c1eb62c58df256cb19cc7f6186777ac10c6d28",
+        "sourceArtifact": "classes.jar"
+    },
+    {
+        "file": "9933ba9c3785-classes.jar",
+        "sha256": "9933ba9c378514639f53bec2b5c3d986c1f99df8c019a20c46bea917dfe2e693",
+        "sourceArtifact": "classes.jar"
+    },
+    {
+        "file": "b47c94ccda7f-classes.jar",
+        "sha256": "b47c94ccda7f9036faa7d727c928a0f19c761d496f3f5d7193b98411696c42bd",
+        "sourceArtifact": "classes.jar"
+    },
+    {
+        "file": "7d5575398fbf-classes.jar",
+        "sha256": "7d5575398fbf8fa1ad2f22af1a5e4fb67eed8935999557732c3f5ba449abe320",
+        "sourceArtifact": "classes.jar"
+    },
+    {
+        "file": "b2692d6cd939-classes.jar",
+        "sha256": "b2692d6cd939aa5ca748ec47260977f6980e195cd7db9f9129c389745917e5fc",
+        "sourceArtifact": "classes.jar"
+    },
+    {
+        "file": "a6b6322774c0-classes.jar",
+        "sha256": "a6b6322774c072df691b8b06de51339ad4ff04b52007979e282cd0f36e57bb3b",
+        "sourceArtifact": "classes.jar"
+    },
+    {
+        "file": "397132362a04-classes.jar",
+        "sha256": "397132362a041a7ea642e2f8711d7d07bd0c3d33612a4b223b27abbe9d07bfd3",
+        "sourceArtifact": "classes.jar"
+    },
+    {
+        "file": "de54a0abe81d-classes.jar",
+        "sha256": "de54a0abe81d02f68adddf10c69c368f9e19b244a9e40dcff7d729e1622a4996",
+        "sourceArtifact": "classes.jar"
+    },
+    {
+        "file": "c9cc27a4f0a7-classes.jar",
+        "sha256": "c9cc27a4f0a7f6c591305b9b215f0d3aac4d1fc3d6d5c1185d6187af69dcd073",
+        "sourceArtifact": "classes.jar"
+    },
+    {
+        "file": "e40dc80e3247-core-1.18.0-api.jar",
+        "sha256": "e40dc80e32472b7b615052e79a5372c8e553d2d76edadab64f36c03ea8ffd7dc",
+        "sourceArtifact": "core-1.18.0-api.jar"
+    },
+    {
+        "file": "65308a06b1c0-core-common-2.2.0.jar",
+        "sha256": "65308a06b1c00ee186cb9e19321383f043b993813f1522c47f4a3e3303bdba41",
+        "sourceArtifact": "core-common-2.2.0.jar"
+    },
+    {
+        "file": "e7800bf258bd-core-runtime-2.2.0-api.jar",
+        "sha256": "e7800bf258bd590b9e25455391535b9f3a692035c11dc7699611be747abb0387",
+        "sourceArtifact": "core-runtime-2.2.0-api.jar"
+    },
+    {
+        "file": "cd51036ac1b4-cursoradapter-1.0.0-api.jar",
+        "sha256": "cd51036ac1b49da0613a4766e8c870b43da6b61802151449cd7c65663ce497a5",
+        "sourceArtifact": "cursoradapter-1.0.0-api.jar"
+    },
+    {
+        "file": "9dfeef6fbf10-customview-1.0.0-api.jar",
+        "sha256": "9dfeef6fbf10a1e974039348f6f2c60f69ddcc39e7a24a912599bee8a5b74b16",
+        "sourceArtifact": "customview-1.0.0-api.jar"
+    },
+    {
+        "file": "5dbaf9b6e375-drawerlayout-1.0.0-api.jar",
+        "sha256": "5dbaf9b6e37571a4eaa6b345292ccf98626c770a7548b434d825e2f6d99c5f7e",
+        "sourceArtifact": "drawerlayout-1.0.0-api.jar"
+    },
+    {
+        "file": "5fda6b5af152-exifinterface-1.3.6-api.jar",
+        "sha256": "5fda6b5af152e3b8cca751e4dad7f75872c9871272cd6317cc8cd5cbdceb4996",
+        "sourceArtifact": "exifinterface-1.3.6-api.jar"
+    },
+    {
+        "file": "1a920479f731-fragment-1.3.6-api.jar",
+        "sha256": "1a920479f7314e46a9bcd42e75449f2af28d9b5f4744ecee0a63b336f90a1315",
+        "sourceArtifact": "fragment-1.3.6-api.jar"
+    },
+    {
+        "file": "41afedcf5375-interpolator-1.0.0-api.jar",
+        "sha256": "41afedcf53756d2b0c05cc3479263a2d00bb981e1a4691be8649855919a199d1",
+        "sourceArtifact": "interpolator-1.0.0-api.jar"
+    },
+    {
+        "file": "b2e3cc7d0457-jetified-DanmakuFlameMaster-0.9.25-api.jar",
+        "sha256": "b2e3cc7d0457a950b1da1ac38fd618ef394ebd79c23cd82b36e104839cb4f44a",
+        "sourceArtifact": "jetified-DanmakuFlameMaster-0.9.25-api.jar"
+    },
+    {
+        "file": "45742fb8e614-jetified-activity-1.13.0-api.jar",
+        "sha256": "45742fb8e6141eaa35b9a6dbf0474913a47c6c615d718b5ed4518834ad801993",
+        "sourceArtifact": "jetified-activity-1.13.0-api.jar"
+    },
+    {
+        "file": "ecf64116e2b8-jetified-activity-compose-1.13.0-api.jar",
+        "sha256": "ecf64116e2b8e5747fabca04b757d394738bc02201dcef095c6ce6f396a11b0c",
+        "sourceArtifact": "jetified-activity-compose-1.13.0-api.jar"
+    },
+    {
+        "file": "f3af72458a48-jetified-activity-ktx-1.13.0-api.jar",
+        "sha256": "f3af72458a483c151f25e5f132728b6370c2fc48c99988d75672005a5ac24d99",
+        "sourceArtifact": "jetified-activity-ktx-1.13.0-api.jar"
+    },
+    {
+        "file": "22288b3ae7c7-jetified-animation-api.jar",
+        "sha256": "22288b3ae7c7609280dc583f4e1119d4a5781fdaeb36bc36254a56830d6a0c43",
+        "sourceArtifact": "jetified-animation-api.jar"
+    },
+    {
+        "file": "31ec48b44a3e-jetified-animation-api.jar",
+        "sha256": "31ec48b44a3e9eccd13e6263362072b4e377c8f7331c6eb96555316c3270ebfc",
+        "sourceArtifact": "jetified-animation-api.jar"
+    },
+    {
+        "file": "aaf931e5c565-jetified-animation-core-api.jar",
+        "sha256": "aaf931e5c565b66d7d2efd30c4a2f497136baa9849841c2192569173c2792a89",
+        "sourceArtifact": "jetified-animation-core-api.jar"
+    },
+    {
+        "file": "67fce4b4a338-jetified-animation-core-api.jar",
+        "sha256": "67fce4b4a338e230c33b1bbfee4a1323a9e5f96e7afb6c09f7927c10045d0db4",
+        "sourceArtifact": "jetified-animation-core-api.jar"
+    },
+    {
+        "file": "bf4cbf3c5951-jetified-annotation-experimental-1.4.1-api.jar",
+        "sha256": "bf4cbf3c5951f25298ca8e02436bd8ae88aa5ab161d2718f297691ce552adb0f",
+        "sourceArtifact": "jetified-annotation-experimental-1.4.1-api.jar"
+    },
+    {
+        "file": "1e343917ebf2-jetified-annotation-jvm-1.9.1.jar",
+        "sha256": "1e343917ebf27ba96fe4dc52b1cad7fd32b738fbc6355bb6cd5b3b305d7212d0",
+        "sourceArtifact": "jetified-annotation-jvm-1.9.1.jar"
+    },
+    {
+        "file": "7b0f19724082-jetified-annotations-23.0.0.jar",
+        "sha256": "7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05",
+        "sourceArtifact": "jetified-annotations-23.0.0.jar"
+    },
+    {
+        "file": "c59e39b1b31b-jetified-annotations-4.16.0.jar",
+        "sha256": "c59e39b1b31b4d5592277cd90012149d740b569d4338f56443cac82c3fbda3d1",
+        "sourceArtifact": "jetified-annotations-4.16.0.jar"
+    },
+    {
+        "file": "40ef8e7cf4c8-jetified-appcompat-resources-1.3.0-api.jar",
+        "sha256": "40ef8e7cf4c86b2ee728ffe7a736a18b305a44db4a9e3cf98bad95bb715b400f",
+        "sourceArtifact": "jetified-appcompat-resources-1.3.0-api.jar"
+    },
+    {
+        "file": "154f1e6d7131-jetified-autosize-1.2.1-api.jar",
+        "sha256": "154f1e6d7131598e9e69de6feb17e0bb96c2df9ca88ede795d88a3c5d9fc2300",
+        "sourceArtifact": "jetified-autosize-1.2.1-api.jar"
+    },
+    {
+        "file": "3fbc2e98f058-jetified-checker-qual-3.43.0.jar",
+        "sha256": "3fbc2e98f05854c3df16df9abaa955b91b15b3ecac33623208ed6424640ef0f6",
+        "sourceArtifact": "jetified-checker-qual-3.43.0.jar"
+    },
+    {
+        "file": "cbb92ca0d325-jetified-cling-core-2.1.2.jar",
+        "sha256": "cbb92ca0d325fd1e970f10be5204db5ba849564d35d0a2c606ddfc1ed88bfd55",
+        "sourceArtifact": "jetified-cling-core-2.1.2.jar"
+    },
+    {
+        "file": "7ff1bc19ec4e-jetified-cling-support-2.1.2.jar",
+        "sha256": "7ff1bc19ec4e796ab6bef7f8211b1803a556a2cc8298746d45464f50f301c0cb",
+        "sourceArtifact": "jetified-cling-support-2.1.2.jar"
+    },
+    {
+        "file": "bab63e6e0903-jetified-coil-api.jar",
+        "sha256": "bab63e6e09035a4780058ead0451c1287bec0dd91afee48bb227b1fc4bcff66c",
+        "sourceArtifact": "jetified-coil-api.jar"
+    },
+    {
+        "file": "75b2a374651f-jetified-coil-compose-api.jar",
+        "sha256": "75b2a374651fddc688cd4e687b5e7a3c1dab11af94f04a635b1c9953fa57bc9e",
+        "sourceArtifact": "jetified-coil-compose-api.jar"
+    },
+    {
+        "file": "245238c06d58-jetified-coil-compose-core-api.jar",
+        "sha256": "245238c06d58c665ae818233f6794c796337d1f2eb0eb84915c401b5311ff709",
+        "sourceArtifact": "jetified-coil-compose-core-api.jar"
+    },
+    {
+        "file": "cc37d5e6cbe0-jetified-coil-core-api.jar",
+        "sha256": "cc37d5e6cbe089a68ca4f448747d58f0fe7fbb3142f26aca3bdbf26e483fbf23",
+        "sourceArtifact": "jetified-coil-core-api.jar"
+    },
+    {
+        "file": "f881ca3c9d38-jetified-coil-gif-3.6.3-api.jar",
+        "sha256": "f881ca3c9d38db920224b561a5d9aad8a5effef0ed1020707ccb08a466de8f68",
+        "sourceArtifact": "jetified-coil-gif-3.6.3-api.jar"
+    },
+    {
+        "file": "d78be498c1a8-jetified-coil-network-core-api.jar",
+        "sha256": "d78be498c1a8c379287b87c4f9825f80a2a79f175136f6a63932af7a0ee3cc1b",
+        "sourceArtifact": "jetified-coil-network-core-api.jar"
+    },
+    {
+        "file": "6fe6ffd19000-jetified-coil-network-ktor3-api.jar",
+        "sha256": "6fe6ffd19000e75b154a5e420c3a8c5f820dfa12fed41b1469680d14692cf467",
+        "sourceArtifact": "jetified-coil-network-ktor3-api.jar"
+    },
+    {
+        "file": "effc28154a4c-jetified-coil-svg-api.jar",
+        "sha256": "effc28154a4cb38f219eb53ba62234a07cb6ffb4fdf33f13066b7632db76646c",
+        "sourceArtifact": "jetified-coil-svg-api.jar"
+    },
+    {
+        "file": "70b35924e4ba-jetified-collection-jvm-1.5.0.jar",
+        "sha256": "70b35924e4babcdffa37d0e575ee039c56a2d97123342624c48b603233704341",
+        "sourceArtifact": "jetified-collection-jvm-1.5.0.jar"
+    },
+    {
+        "file": "961b2f6d87db-jetified-commons-io-2.11.0.jar",
+        "sha256": "961b2f6d87dbacc5d54abf45ab7a6e2495f89b75598962d8c723cea9bc210908",
+        "sourceArtifact": "jetified-commons-io-2.11.0.jar"
+    },
+    {
+        "file": "d919d904486c-jetified-commons-lang3-3.12.0.jar",
+        "sha256": "d919d904486c037f8d193412da0c92e22a9fa24230b9d67a57855c5c31c7e94e",
+        "sourceArtifact": "jetified-commons-lang3-3.12.0.jar"
+    },
+    {
+        "file": "fb9f66bbd637-jetified-conceal-1.1.3-api.jar",
+        "sha256": "fb9f66bbd637b8c4a5916ae5f761e0ae5cb359b02ff0a78dd130e9c6168868fb",
+        "sourceArtifact": "jetified-conceal-1.1.3-api.jar"
+    },
+    {
+        "file": "bba7724e02a9-jetified-core-3.3.0.jar",
+        "sha256": "bba7724e02a997cec38213af77133ee8e24b0d5cf5fa7ecbc16a4fa93f11ee0d",
+        "sourceArtifact": "jetified-core-3.3.0.jar"
+    },
+    {
+        "file": "29b3d8980608-jetified-core-ktx-1.18.0-api.jar",
+        "sha256": "29b3d8980608ec3910338c0da3335cc32af13b59c61fe3de4e0d229f50ddf895",
+        "sourceArtifact": "jetified-core-ktx-1.18.0-api.jar"
+    },
+    {
+        "file": "edb97285f289-jetified-core-viewtree-1.0.0-api.jar",
+        "sha256": "edb97285f289307f89297649222fcf647bd091b32ebc764edd6ba5afaeef6b2a",
+        "sourceArtifact": "jetified-core-viewtree-1.0.0-api.jar"
+    },
+    {
+        "file": "615c0c3efef9-jetified-dec-0.1.2.jar",
+        "sha256": "615c0c3efef990d77831104475fba6a1f7971388691d4bad1471ad84101f6d52",
+        "sourceArtifact": "jetified-dec-0.1.2.jar"
+    },
+    {
+        "file": "a227f6559c10-jetified-disklrucache-4.16.0.jar",
+        "sha256": "a227f6559c104aa5a5c88b0a70e9c7e3db6859e30b4774f3829121df9e627374",
+        "sourceArtifact": "jetified-disklrucache-4.16.0.jar"
+    },
+    {
+        "file": "c53fbd1f9abe-jetified-dkplayer-ui-3.3.5-api.jar",
+        "sha256": "c53fbd1f9abe8f1615c35c30a6710b0f4c81f4fbe638e33413be6a7ceaf2963e",
+        "sourceArtifact": "jetified-dkplayer-ui-3.3.5-api.jar"
+    },
+    {
+        "file": "f3fc8a3a0a40-jetified-error_prone_annotations-2.28.0.jar",
+        "sha256": "f3fc8a3a0a4020706a373b00e7f57c2512dd26d1f83d28c7d38768f8682b231e",
+        "sourceArtifact": "jetified-error_prone_annotations-2.28.0.jar"
+    },
+    {
+        "file": "d2e214aef255-jetified-eventbus-3.2.0.jar",
+        "sha256": "d2e214aef2554889c469f5360d51da28dd7591a8b961318d7351c4a7b377e5cd",
+        "sourceArtifact": "jetified-eventbus-3.2.0.jar"
+    },
+    {
+        "file": "8a8f81cf9b35-jetified-failureaccess-1.0.2.jar",
+        "sha256": "8a8f81cf9b359e3f6dfa691a1e776985c061ef2f223c9b2c80753e1b458e8064",
+        "sourceArtifact": "jetified-failureaccess-1.0.2.jar"
+    },
+    {
+        "file": "9187e84d959d-jetified-foundation-api.jar",
+        "sha256": "9187e84d959d0dcf1c121c407ba1baa3a3f915ace5a6d3459faad2d968fcd3e0",
+        "sourceArtifact": "jetified-foundation-api.jar"
+    },
+    {
+        "file": "183930328a26-jetified-foundation-api.jar",
+        "sha256": "183930328a261a2ebbec4941615cbbc8f870555ee15dfd19254506b815e7ec97",
+        "sourceArtifact": "jetified-foundation-api.jar"
+    },
+    {
+        "file": "d655f933d532-jetified-foundation-layout-api.jar",
+        "sha256": "d655f933d5326744918bcd244be144192ea3c1f14692d222570dbbdaf3c94335",
+        "sourceArtifact": "jetified-foundation-layout-api.jar"
+    },
+    {
+        "file": "d6182fb3a41d-jetified-foundation-layout-api.jar",
+        "sha256": "d6182fb3a41d284238d2f2d0d0fdb6e18e04a52a0081ecc2876c4c15d6b9a025",
+        "sourceArtifact": "jetified-foundation-layout-api.jar"
+    },
+    {
+        "file": "2d5e5aa982e2-jetified-gifdecoder-4.16.0-api.jar",
+        "sha256": "2d5e5aa982e2f62bf520a97bc820971fddc0625ef4b24acd8e39b4459695f6d8",
+        "sourceArtifact": "jetified-gifdecoder-4.16.0-api.jar"
+    },
+    {
+        "file": "82adf0e80dc2-jetified-glide-4.16.0-api.jar",
+        "sha256": "82adf0e80dc21429c0e0cd77fee0a4694bfe8a101eae99679a758e4e3a582276",
+        "sourceArtifact": "jetified-glide-4.16.0-api.jar"
+    },
+    {
+        "file": "4241c14a7727-jetified-gson-2.10.1.jar",
+        "sha256": "4241c14a7727c34feea6507ec801318a3d4a90f070e4525681079fb94ee4c593",
+        "sourceArtifact": "jetified-gson-2.10.1.jar"
+    },
+    {
+        "file": "2c3e41d1b380-jetified-guava-33.3.1-android.jar",
+        "sha256": "2c3e41d1b380f2044d257947a3aa82dabf3ae4b978622745254aa18b6cf89ab0",
+        "sourceArtifact": "jetified-guava-33.3.1-android.jar"
+    },
+    {
+        "file": "7307b772e239-jetified-hawk-2.0.1-api.jar",
+        "sha256": "7307b772e2393f168df8f6819a7edfc9f14ab0c22141f2651456af00e941c631",
+        "sourceArtifact": "jetified-hawk-2.0.1-api.jar"
+    },
+    {
+        "file": "a6e43afc63e8-jetified-haze-api.jar",
+        "sha256": "a6e43afc63e8513b4cfc75902f1101c0b4565ea8293ef6b7baa140be2e64efd8",
+        "sourceArtifact": "jetified-haze-api.jar"
+    },
+    {
+        "file": "45720e3a20e4-jetified-haze-blur-api.jar",
+        "sha256": "45720e3a20e431f8c2b193ad9e898f80a592fe4aa41316ef3fb733184df6be29",
+        "sourceArtifact": "jetified-haze-blur-api.jar"
+    },
+    {
+        "file": "dbaf397c7519-jetified-haze-glass-api.jar",
+        "sha256": "dbaf397c7519a673beda979e0d936b8dd0ccfe752eb97e14847a6a9cd23c31d4",
+        "sourceArtifact": "jetified-haze-glass-api.jar"
+    },
+    {
+        "file": "6baf7515de72-jetified-haze-materials-api.jar",
+        "sha256": "6baf7515de727d32382cf6fe0a1e6e0f8fa9ed835639da3ea659d338e9976a4f",
+        "sourceArtifact": "jetified-haze-materials-api.jar"
+    },
+    {
+        "file": "88241573467d-jetified-j2objc-annotations-3.0.0.jar",
+        "sha256": "88241573467ddca44ffd4d74aa04c2bbfd11bf7c17e0c342c94c9de7a70a7c64",
+        "sourceArtifact": "jetified-j2objc-annotations-3.0.0.jar"
+    },
+    {
+        "file": "f54b33c552fa-jetified-jsoup-1.14.1.jar",
+        "sha256": "f54b33c552fa40ef1630686a1f6aa04f766bf85c9ffa0bd89d147b0b4e2caa38",
+        "sourceArtifact": "jetified-jsoup-1.14.1.jar"
+    },
+    {
+        "file": "1fad6e6be755-jetified-jspecify-1.0.0.jar",
+        "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+        "sourceArtifact": "jetified-jspecify-1.0.0.jar"
+    },
+    {
+        "file": "766ad2a0783f-jetified-jsr305-3.0.2.jar",
+        "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+        "sourceArtifact": "jetified-jsr305-3.0.2.jar"
+    },
+    {
+        "file": "757bfe906193-jetified-juniversalchardet-1.0.3.jar",
+        "sha256": "757bfe906193b8b651e79dc26cd67d6b55d0770a2cdfb0381591504f779d4a76",
+        "sourceArtifact": "jetified-juniversalchardet-1.0.3.jar"
+    },
+    {
+        "file": "bd8250210584-jetified-kotlin-stdlib-2.4.21.jar",
+        "sha256": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3",
+        "sourceArtifact": "jetified-kotlin-stdlib-2.4.21.jar"
+    },
+    {
+        "file": "e713f1f87424-jetified-kotlinx-coroutines-android-1.10.2.jar",
+        "sha256": "e713f1f874244115a07571065cffa0f24f5e78300e9720fea16de3af1d75fd41",
+        "sourceArtifact": "jetified-kotlinx-coroutines-android-1.10.2.jar"
+    },
+    {
+        "file": "5ca175b38df3-jetified-kotlinx-coroutines-core-jvm-1.10.2.jar",
+        "sha256": "5ca175b38df331fd64155b35cd8cae1251fa9ee369709b36d42e0a288ccce3fd",
+        "sourceArtifact": "jetified-kotlinx-coroutines-core-jvm-1.10.2.jar"
+    },
+    {
+        "file": "baa77a783d70-jetified-kotlinx-io-bytestring-jvm-0.6.0.jar",
+        "sha256": "baa77a783d70a66af88d6898a1d4971e4aa84e62b26418057379bdf09fb5bada",
+        "sourceArtifact": "jetified-kotlinx-io-bytestring-jvm-0.6.0.jar"
+    },
+    {
+        "file": "42523c80823d-jetified-kotlinx-io-core-jvm-0.6.0.jar",
+        "sha256": "42523c80823d31ef59fae42c9252ef1d3b1189ca9d3cc3adfd402a29d063e6ff",
+        "sourceArtifact": "jetified-kotlinx-io-core-jvm-0.6.0.jar"
+    },
+    {
+        "file": "d3c94e9d829b-jetified-kotlinx-serialization-core-jvm-1.8.0.jar",
+        "sha256": "d3c94e9d829bba6e0c4cd3ae478a40846dd49d5475d6707877be853976afe416",
+        "sourceArtifact": "jetified-kotlinx-serialization-core-jvm-1.8.0.jar"
+    },
+    {
+        "file": "7d5f6ae6fd7f-jetified-ktor-client-android-jvm-3.1.0.jar",
+        "sha256": "7d5f6ae6fd7f6b1f6ee4be15d53b4acbc99026a3ce929434ba285d49bea2d3fa",
+        "sourceArtifact": "jetified-ktor-client-android-jvm-3.1.0.jar"
+    },
+    {
+        "file": "f448de8bc47e-jetified-ktor-client-core-jvm-3.1.0.jar",
+        "sha256": "f448de8bc47effb4e6ca89456192c1f21c3e75ec30349a1703da338a3ca44f33",
+        "sourceArtifact": "jetified-ktor-client-core-jvm-3.1.0.jar"
+    },
+    {
+        "file": "f50bee6ef6ae-jetified-ktor-events-jvm-3.1.0.jar",
+        "sha256": "f50bee6ef6ae77d66af1caa293180eaf2e4707625ba376ea01b1badc686b3e8a",
+        "sourceArtifact": "jetified-ktor-events-jvm-3.1.0.jar"
+    },
+    {
+        "file": "536d60152230-jetified-ktor-http-cio-jvm-3.1.0.jar",
+        "sha256": "536d60152230d2db237b79908cfd20d9c6fe076b16c6e6b5ac1e2f72196f2b2f",
+        "sourceArtifact": "jetified-ktor-http-cio-jvm-3.1.0.jar"
+    },
+    {
+        "file": "3f411da72900-jetified-ktor-http-jvm-3.1.0.jar",
+        "sha256": "3f411da72900534ca7fbdf14d82946203ff9cee5f9d40b1da1af0b4f5731bc04",
+        "sourceArtifact": "jetified-ktor-http-jvm-3.1.0.jar"
+    },
+    {
+        "file": "8a5eff401d0c-jetified-ktor-io-jvm-3.1.0.jar",
+        "sha256": "8a5eff401d0c3a720c271c6281f3be7d05ef967f3fe45955b5698bfb00d2e8c8",
+        "sourceArtifact": "jetified-ktor-io-jvm-3.1.0.jar"
+    },
+    {
+        "file": "35a7df07ade7-jetified-ktor-network-jvm-3.1.0.jar",
+        "sha256": "35a7df07ade7a813d8a9a703a077b19485d056a9062a4283d0ec2ea6ee4a4007",
+        "sourceArtifact": "jetified-ktor-network-jvm-3.1.0.jar"
+    },
+    {
+        "file": "3432d4f1af93-jetified-ktor-serialization-jvm-3.1.0.jar",
+        "sha256": "3432d4f1af93451416e67f7d1887a83637bda9c3e39d31c7cb02365334c6ee10",
+        "sourceArtifact": "jetified-ktor-serialization-jvm-3.1.0.jar"
+    },
+    {
+        "file": "be628fcdf9eb-jetified-ktor-sse-jvm-3.1.0.jar",
+        "sha256": "be628fcdf9eb71949e00812f1ca259d92a1738540f5842ac914b32c8d9f13f71",
+        "sourceArtifact": "jetified-ktor-sse-jvm-3.1.0.jar"
+    },
+    {
+        "file": "bc269530879a-jetified-ktor-utils-jvm-3.1.0.jar",
+        "sha256": "bc269530879a1db6961f4cf3f3f7a95ffc7b2cda3ed0de98e15b13fe4ddef0d3",
+        "sourceArtifact": "jetified-ktor-utils-jvm-3.1.0.jar"
+    },
+    {
+        "file": "7260ee04901d-jetified-ktor-websocket-serialization-jvm-3.1.0.jar",
+        "sha256": "7260ee04901d38a2c8817129f333541125106bb6c538e488d37661f9e628a2d7",
+        "sourceArtifact": "jetified-ktor-websocket-serialization-jvm-3.1.0.jar"
+    },
+    {
+        "file": "2ce687fa791f-jetified-ktor-websockets-jvm-3.1.0.jar",
+        "sha256": "2ce687fa791f6ebe2cf0e6226966c58ee57e6cb9f7d837145e8eb3af78e33418",
+        "sourceArtifact": "jetified-ktor-websockets-jvm-3.1.0.jar"
+    },
+    {
+        "file": "e6a66e67b9f6-jetified-lifecycle-common-jvm-2.11.0.jar",
+        "sha256": "e6a66e67b9f63a0fb6344f165c1d872376e5fe6d235bffb138af45122cf452a9",
+        "sourceArtifact": "jetified-lifecycle-common-jvm-2.11.0.jar"
+    },
+    {
+        "file": "499740e304bd-jetified-lifecycle-livedata-core-ktx-2.11.0-api.jar",
+        "sha256": "499740e304bd9debc3615b060993e2531f1488fcd7ea014ed1b1a7619317b635",
+        "sourceArtifact": "jetified-lifecycle-livedata-core-ktx-2.11.0-api.jar"
+    },
+    {
+        "file": "e2fbd060b3f3-jetified-lifecycle-process-2.11.0-api.jar",
+        "sha256": "e2fbd060b3f3b6bd804995b8119c07107b5c7e4c2720edddb19db430382a5e5f",
+        "sourceArtifact": "jetified-lifecycle-process-2.11.0-api.jar"
+    },
+    {
+        "file": "29ece3cbb9d8-jetified-lifecycle-runtime-api.jar",
+        "sha256": "29ece3cbb9d8e2b01392b3420535499af6e62cb55cdf408dc290c758526bca68",
+        "sourceArtifact": "jetified-lifecycle-runtime-api.jar"
+    },
+    {
+        "file": "218bf73d173a-jetified-lifecycle-runtime-compose-api.jar",
+        "sha256": "218bf73d173ab9fccc6b6cb2d76aa4e387c2b9730502a40c24e10a5087b7707b",
+        "sourceArtifact": "jetified-lifecycle-runtime-compose-api.jar"
+    },
+    {
+        "file": "21387824e11f-jetified-lifecycle-runtime-ktx-api.jar",
+        "sha256": "21387824e11ff3e887958dde43ada73651966aa134bce0a3dd76a0200c60a05c",
+        "sourceArtifact": "jetified-lifecycle-runtime-ktx-api.jar"
+    },
+    {
+        "file": "fbde49f75e7d-jetified-lifecycle-service-2.11.0-api.jar",
+        "sha256": "fbde49f75e7d736cf5b2cedab74abb599371a42334d99c23e4e5cfdab4fd9153",
+        "sourceArtifact": "jetified-lifecycle-service-2.11.0-api.jar"
+    },
+    {
+        "file": "b5e5706cda76-jetified-lifecycle-viewmodel-api.jar",
+        "sha256": "b5e5706cda7662adbbf87cb973cad0ffe2fb377636c5e17460cab2f37bf8145b",
+        "sourceArtifact": "jetified-lifecycle-viewmodel-api.jar"
+    },
+    {
+        "file": "9a5539168660-jetified-lifecycle-viewmodel-compose-api.jar",
+        "sha256": "9a5539168660e19c46d951414c4ec203d86f36ecef9d70470fad2da645e98eaf",
+        "sourceArtifact": "jetified-lifecycle-viewmodel-compose-api.jar"
+    },
+    {
+        "file": "fd55c315e8ec-jetified-lifecycle-viewmodel-ktx-2.11.0-api.jar",
+        "sha256": "fd55c315e8ec4f2a16b5a5d0797e03a5b6fa03036dc069baa034b41b0c575bca",
+        "sourceArtifact": "jetified-lifecycle-viewmodel-ktx-2.11.0-api.jar"
+    },
+    {
+        "file": "044abab16d51-jetified-lifecycle-viewmodel-savedstate-api.jar",
+        "sha256": "044abab16d5167a51cb9931c4ca273ba65a9f52e2bf4b2cc75b118b8e757f54e",
+        "sourceArtifact": "jetified-lifecycle-viewmodel-savedstate-api.jar"
+    },
+    {
+        "file": "b372a037d423-jetified-listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+        "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
+        "sourceArtifact": "jetified-listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar"
+    },
+    {
+        "file": "288bc21645a7-jetified-material-icons-core-release-api.jar",
+        "sha256": "288bc21645a7f1b05dd88bb8bbf8b0f7f8d8afdcd2476bdfc140f3b4acee85ff",
+        "sourceArtifact": "jetified-material-icons-core-release-api.jar"
+    },
+    {
+        "file": "f02b1ce6d69d-jetified-material-icons-extended-release-api.jar",
+        "sha256": "f02b1ce6d69dd020669993145a14ab0abd55843a4cd502eb8afc4e85ae60b2d1",
+        "sourceArtifact": "jetified-material-icons-extended-release-api.jar"
+    },
+    {
+        "file": "5dd9b9018304-jetified-material-ripple-api.jar",
+        "sha256": "5dd9b9018304f9d1c4f1cd97b344702180d115d6a37737a5af2ac033d0b53b9d",
+        "sourceArtifact": "jetified-material-ripple-api.jar"
+    },
+    {
+        "file": "c3f879d944bc-jetified-material3-api.jar",
+        "sha256": "c3f879d944bcaced24d4d9d389839bf6cdeccd7d1bf7fca7ff4d9fd7feb830ad",
+        "sourceArtifact": "jetified-material3-api.jar"
+    },
+    {
+        "file": "de864c478181-jetified-nanohttpd-2.3.1.jar",
+        "sha256": "de864c47818157141a24c9acb36df0c47d7bf15b7ff48c90610f3eb4e5df0e58",
+        "sourceArtifact": "jetified-nanohttpd-2.3.1.jar"
+    },
+    {
+        "file": "8e4b282a2376-jetified-navigation-common-api.jar",
+        "sha256": "8e4b282a2376b15cf87451d0ae30d4c2d96b58ea7a1f8b7d270ed56deb72a28c",
+        "sourceArtifact": "jetified-navigation-common-api.jar"
+    },
+    {
+        "file": "cc1ef92d21ae-jetified-navigation-compose-api.jar",
+        "sha256": "cc1ef92d21aecb7369b76465b0ab72fd4db753d61853fc6b655cb6208974b3c2",
+        "sourceArtifact": "jetified-navigation-compose-api.jar"
+    },
+    {
+        "file": "9f0b9f7609f8-jetified-navigation-runtime-api.jar",
+        "sha256": "9f0b9f7609f8d39fbfebd243ecd8cab20ba92cb5f91bc5338176271981dab4a9",
+        "sourceArtifact": "jetified-navigation-runtime-api.jar"
+    },
+    {
+        "file": "8860e665522d-jetified-navigationevent-api.jar",
+        "sha256": "8860e665522d9564703bdaf4ecc105e02e73f3a1e9919e50984d1b162c97cc1c",
+        "sourceArtifact": "jetified-navigationevent-api.jar"
+    },
+    {
+        "file": "b1f2e8d9316d-jetified-navigationevent-compose-api.jar",
+        "sha256": "b1f2e8d9316d754feeb92d08b4ad0a510fca2a2fd995881a2672ea12fdfede22",
+        "sourceArtifact": "jetified-navigationevent-compose-api.jar"
+    },
+    {
+        "file": "9ba72249ddad-jetified-okgo-3.0.4-api.jar",
+        "sha256": "9ba72249ddad46eda5de343706d97a07549633be2598d88582013f0842bb6c10",
+        "sourceArtifact": "jetified-okgo-3.0.4-api.jar"
+    },
+    {
+        "file": "e32657ffc5ce-jetified-okhttp-3.12.11.jar",
+        "sha256": "e32657ffc5cecb535623e768e31fe30b9c99de5d4def672736a313db8f0f1780",
+        "sourceArtifact": "jetified-okhttp-3.12.11.jar"
+    },
+    {
+        "file": "b97b640557a6-jetified-okio-jvm-3.18.1.jar",
+        "sha256": "b97b640557a650d15411f2be29aef558c4e422a83653cb18ba494311dbed18be",
+        "sourceArtifact": "jetified-okio-jvm-3.18.1.jar"
+    },
+    {
+        "file": "adfeddecfdc8-jetified-picasso-2.71828-api.jar",
+        "sha256": "adfeddecfdc81b654d97f68503b05edeedb75efeff1f3e0a0ee7a7b5c280870a",
+        "sourceArtifact": "jetified-picasso-2.71828-api.jar"
+    },
+    {
+        "file": "e6de2604c3d2-jetified-runtime-annotation-api.jar",
+        "sha256": "e6de2604c3d280d95e453b27f598fee44208235f04cfb8e0e019b1e3cdb5d273",
+        "sourceArtifact": "jetified-runtime-annotation-api.jar"
+    },
+    {
+        "file": "491988f82d4f-jetified-runtime-api.jar",
+        "sha256": "491988f82d4f11423bd77a26b8ea37dd2a61c13ce91a7666922233d7994fb175",
+        "sourceArtifact": "jetified-runtime-api.jar"
+    },
+    {
+        "file": "622a5e9b0456-jetified-runtime-api.jar",
+        "sha256": "622a5e9b045650a7ea0e2f81d36d979fe448a4ae8d0bae3396e49c38de477380",
+        "sourceArtifact": "jetified-runtime-api.jar"
+    },
+    {
+        "file": "21e64935f088-jetified-runtime-retain-api.jar",
+        "sha256": "21e64935f088f4da918dd49d54f0d43671baac0bb129b9d47dfea221d6ae0037",
+        "sourceArtifact": "jetified-runtime-retain-api.jar"
+    },
+    {
+        "file": "773ba0f91779-jetified-runtime-saveable-api.jar",
+        "sha256": "773ba0f91779ae537a9a09643ed237434420e71f02fef2fc20774a3982b6015f",
+        "sourceArtifact": "jetified-runtime-saveable-api.jar"
+    },
+    {
+        "file": "2b81d4137e11-jetified-runtime-saveable-api.jar",
+        "sha256": "2b81d4137e11621c6bbc104ad6b9686e7de7deaf28cee77c488db4ef90431d81",
+        "sourceArtifact": "jetified-runtime-saveable-api.jar"
+    },
+    {
+        "file": "dfd1ef0678b5-jetified-savedstate-api.jar",
+        "sha256": "dfd1ef0678b5f97227e958de43ef5f2a72ed2933999d5ff658eb7d9cf8c5e020",
+        "sourceArtifact": "jetified-savedstate-api.jar"
+    },
+    {
+        "file": "dc0694486b45-jetified-savedstate-compose-api.jar",
+        "sha256": "dc0694486b4565c1577133631ca8e3bde98a965da8cbe303ecef018507c6bede",
+        "sourceArtifact": "jetified-savedstate-compose-api.jar"
+    },
+    {
+        "file": "0a264a1d62a5-jetified-savedstate-ktx-1.5.0-api.jar",
+        "sha256": "0a264a1d62a5173d6926a134f90f98f60bb680e4bcdfb276800f318eac3210cd",
+        "sourceArtifact": "jetified-savedstate-ktx-1.5.0-api.jar"
+    },
+    {
+        "file": "ad8e88690a3d-jetified-seamless-http-1.1.2.jar",
+        "sha256": "ad8e88690a3de0d682ba05d1aadda393ca0a59eb64d098d15ac76d76d8c60717",
+        "sourceArtifact": "jetified-seamless-http-1.1.2.jar"
+    },
+    {
+        "file": "955b9b7d5411-jetified-seamless-swing-1.1.2.jar",
+        "sha256": "955b9b7d5411d571665f64102168903ba582c60627eb7cd280914c235aef5526",
+        "sourceArtifact": "jetified-seamless-swing-1.1.2.jar"
+    },
+    {
+        "file": "ffef187401a3-jetified-seamless-util-1.1.2.jar",
+        "sha256": "ffef187401a3d6c90986386b5ee0953e8ea4e05d96576472b3a8e39fe895f473",
+        "sourceArtifact": "jetified-seamless-util-1.1.2.jar"
+    },
+    {
+        "file": "2cabecefab06-jetified-seamless-xml-1.1.2.jar",
+        "sha256": "2cabecefab0628ea0d488ccf2b46a1799d3375073eccbedc227c7bc69dabce32",
+        "sourceArtifact": "jetified-seamless-xml-1.1.2.jar"
+    },
+    {
+        "file": "a12578dde1ba-jetified-slf4j-api-2.0.16.jar",
+        "sha256": "a12578dde1ba00bd9b816d388a0b879928d00bab3c83c240f7013bf4196c579a",
+        "sourceArtifact": "jetified-slf4j-api-2.0.16.jar"
+    },
+    {
+        "file": "a3c09dd3aa31-jetified-startup-runtime-1.1.1-api.jar",
+        "sha256": "a3c09dd3aa31c2366e5a7890444f20db2dcb78394c2a2a7622ce13c1f1762460",
+        "sourceArtifact": "jetified-startup-runtime-1.1.1-api.jar"
+    },
+    {
+        "file": "bb15de396d12-jetified-thunder.jar",
+        "sha256": "bb15de396d120075ade896d36cd3274547dd75b35bb43f22358bec3ac1d50387",
+        "sourceArtifact": "jetified-thunder.jar"
+    },
+    {
+        "file": "630759ef6901-jetified-tracing-1.0.0-api.jar",
+        "sha256": "630759ef6901df1dbf3360e57c6464dfb264a79cfe1ca31445276ca2a9db30af",
+        "sourceArtifact": "jetified-tracing-1.0.0-api.jar"
+    },
+    {
+        "file": "400fdcddb91d-jetified-ui-api.jar",
+        "sha256": "400fdcddb91dd0bb714b28b2d59426e68d0dc03eb035e2481307f09182b46b82",
+        "sourceArtifact": "jetified-ui-api.jar"
+    },
+    {
+        "file": "c8db60d48b1a-jetified-ui-api.jar",
+        "sha256": "c8db60d48b1a0da792ed3c9f3ef028bbe502221287ec2e5d874a6d500bb707f1",
+        "sourceArtifact": "jetified-ui-api.jar"
+    },
+    {
+        "file": "7db17dc05a24-jetified-ui-geometry-api.jar",
+        "sha256": "7db17dc05a2459d9218aad4affb87bc34abd67deac37458c25dbe6af356d5815",
+        "sourceArtifact": "jetified-ui-geometry-api.jar"
+    },
+    {
+        "file": "b8b7f0475ef6-jetified-ui-geometry-api.jar",
+        "sha256": "b8b7f0475ef6dfb93740954d5de1aab00a57426c7a07c3b89718c705937e364d",
+        "sourceArtifact": "jetified-ui-geometry-api.jar"
+    },
+    {
+        "file": "7a7527cddb44-jetified-ui-graphics-api.jar",
+        "sha256": "7a7527cddb44b055bf59d43088dfd52f4cafab57355eca420cb1b877c60fc3b0",
+        "sourceArtifact": "jetified-ui-graphics-api.jar"
+    },
+    {
+        "file": "6739277f1d93-jetified-ui-graphics-api.jar",
+        "sha256": "6739277f1d93cb7f84e01fa682f068195a86ca7dc74184ac4c738b2796d24d6d",
+        "sourceArtifact": "jetified-ui-graphics-api.jar"
+    },
+    {
+        "file": "de9039186121-jetified-ui-test-manifest-1.12.1-api.jar",
+        "sha256": "de9039186121fd08e017d23aa0f71acb24e261ce54b6577648fe8968754706c7",
+        "sourceArtifact": "jetified-ui-test-manifest-1.12.1-api.jar"
+    },
+    {
+        "file": "cb84ab05a1c3-jetified-ui-text-api.jar",
+        "sha256": "cb84ab05a1c3c476e64ee60263f7bac132f56699b8596a5eec5fa2a9748bc3fa",
+        "sourceArtifact": "jetified-ui-text-api.jar"
+    },
+    {
+        "file": "bba09fd49e08-jetified-ui-text-api.jar",
+        "sha256": "bba09fd49e0851275c872253f950004dba1793a7754a20c16b4ccd9fcea41aa6",
+        "sourceArtifact": "jetified-ui-text-api.jar"
+    },
+    {
+        "file": "1fed4a6695c7-jetified-ui-tooling-api.jar",
+        "sha256": "1fed4a6695c7db73a5628da57f5967fc9a607b9a996d038b52ea56d49d85ea7c",
+        "sourceArtifact": "jetified-ui-tooling-api.jar"
+    },
+    {
+        "file": "23f5c0262a75-jetified-ui-tooling-data-api.jar",
+        "sha256": "23f5c0262a75320ad5a70dcc33362e596e0405e68c09260a46f7841c07bb9a7e",
+        "sourceArtifact": "jetified-ui-tooling-data-api.jar"
+    },
+    {
+        "file": "3e9ddd82e9a7-jetified-ui-tooling-preview-api.jar",
+        "sha256": "3e9ddd82e9a7103e6806fb44a7f87029710e49ca648a0958f4b7ed1bbf6f6d76",
+        "sourceArtifact": "jetified-ui-tooling-preview-api.jar"
+    },
+    {
+        "file": "91ffdab79df7-jetified-ui-unit-api.jar",
+        "sha256": "91ffdab79df7b4ef37d55f06fef65147bba13af146944d5568470aefb28302e3",
+        "sourceArtifact": "jetified-ui-unit-api.jar"
+    },
+    {
+        "file": "77afd12f86a4-jetified-ui-unit-api.jar",
+        "sha256": "77afd12f86a48816c210224498981809edf72972ac5083ad522fdbb581d77831",
+        "sourceArtifact": "jetified-ui-unit-api.jar"
+    },
+    {
+        "file": "388146210257-jetified-ui-util-api.jar",
+        "sha256": "388146210257ae25e8629b596deda97c18ffa6a77fb25b096e6f755da6ed68df",
+        "sourceArtifact": "jetified-ui-util-api.jar"
+    },
+    {
+        "file": "6d97862d3a88-jetified-ui-util-api.jar",
+        "sha256": "6d97862d3a889a19d5a0eff144464ef6fa680ff9dd96fac56a9b4f9b12888a1e",
+        "sourceArtifact": "jetified-ui-util-api.jar"
+    },
+    {
+        "file": "8d61c182a735-jetified-wrapper-android-2.1.0-api.jar",
+        "sha256": "8d61c182a7357d4a0303c16c92a89598b82318424c5aebc53f037be2b6c743e5",
+        "sourceArtifact": "jetified-wrapper-android-2.1.0-api.jar"
+    },
+    {
+        "file": "2b67c9003793-jetified-wrapper-java-2.1.0.jar",
+        "sha256": "2b67c900379334b1c3ae24505e070df39af8282dc856429ac7b4cd07073ebfc4",
+        "sourceArtifact": "jetified-wrapper-java-2.1.0.jar"
+    },
+    {
+        "file": "3277849961aa-jetified-xstream-1.4.15.jar",
+        "sha256": "3277849961aa9eb055f8771810450086d38cc2e407eeb8346d0239ea0218a453",
+        "sourceArtifact": "jetified-xstream-1.4.15.jar"
+    },
+    {
+        "file": "bb71f7fc28ae-jetified-xwalk_shared_library-23.53.589.4-api.jar",
+        "sha256": "bb71f7fc28ae2ebb705236d9c5ce1291c428d382c4e7f669301b4a1478c0fa4e",
+        "sourceArtifact": "jetified-xwalk_shared_library-23.53.589.4-api.jar"
+    },
+    {
+        "file": "bf7680c5fca4-lifecycle-extensions-2.2.0-api.jar",
+        "sha256": "bf7680c5fca4ae6b208a0bb694d26aab5099af58822152f53f7957b99c90cad3",
+        "sourceArtifact": "lifecycle-extensions-2.2.0-api.jar"
+    },
+    {
+        "file": "4f6965cf2322-lifecycle-livedata-2.11.0-api.jar",
+        "sha256": "4f6965cf232203a729d9057a76a79768f6c5f0c8868781bcea61c586eb4d4ecc",
+        "sourceArtifact": "lifecycle-livedata-2.11.0-api.jar"
+    },
+    {
+        "file": "f21bc3bc7ef6-lifecycle-livedata-core-2.11.0-api.jar",
+        "sha256": "f21bc3bc7ef62487c07bae377605ba7cd5978b5548110718dbd655a65e18d89d",
+        "sourceArtifact": "lifecycle-livedata-core-2.11.0-api.jar"
+    },
+    {
+        "file": "8739c76e681f-lifecycle-runtime-2.11.0-api.jar",
+        "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85",
+        "sourceArtifact": "lifecycle-runtime-2.11.0-api.jar"
+    },
+    {
+        "file": "7b8d130a2134-loader-1.0.0-api.jar",
+        "sha256": "7b8d130a2134503e4153a9fcf0d6ce4ca7e995c57bafbb12e5f85cd796f2e31e",
+        "sourceArtifact": "loader-1.0.0-api.jar"
+    },
+    {
+        "file": "b6bf3c79b44d-media-1.2.1-api.jar",
+        "sha256": "b6bf3c79b44dab527c51da516a9fe37fff71089850e7537213cd1519f120e301",
+        "sourceArtifact": "media-1.2.1-api.jar"
+    },
+    {
+        "file": "4825025c8dc5-multidex-2.0.1-api.jar",
+        "sha256": "4825025c8dc5c1c5350b458621e8b06d4dc5337bdbd78fc6f9752159a99118be",
+        "sourceArtifact": "multidex-2.0.1-api.jar"
+    },
+    {
+        "file": "3492dd60e57c-room-common-2.3.0.jar",
+        "sha256": "3492dd60e57c51880ff867a18ed94f28412a84af0830c4bd6d38d5579072ab66",
+        "sourceArtifact": "room-common-2.3.0.jar"
+    },
+    {
+        "file": "6445ff4dcd73-room-runtime-2.3.0-api.jar",
+        "sha256": "6445ff4dcd7392cb3296c0436fd41d9abe5f21b701001edd7a13333b3d28f879",
+        "sourceArtifact": "room-runtime-2.3.0-api.jar"
+    },
+    {
+        "file": "f0bda0c58484-sqlite-2.1.0-api.jar",
+        "sha256": "f0bda0c58484f5157aeb8183780a9ce9a9bb90d84027301eb34b7bd8e3ea66c1",
+        "sourceArtifact": "sqlite-2.1.0-api.jar"
+    },
+    {
+        "file": "2218090bf9e3-sqlite-framework-2.1.0-api.jar",
+        "sha256": "2218090bf9e36697c4a8bc557ff159f6357fcfda09e9bdffa284e2dc26d86029",
+        "sourceArtifact": "sqlite-framework-2.1.0-api.jar"
+    },
+    {
+        "file": "d4ab4b9fc7a5-vectordrawable-1.1.0-api.jar",
+        "sha256": "d4ab4b9fc7a598dd2e8cf60e8517a6234e5cc9b6a0515565dc338885d7564c01",
+        "sourceArtifact": "vectordrawable-1.1.0-api.jar"
+    },
+    {
+        "file": "7fb48b12b5cf-vectordrawable-animated-1.1.0-api.jar",
+        "sha256": "7fb48b12b5cfefd6cab0972eaf5b358a9edd2ed68322e37bbb5ed9dc9f86d3a4",
+        "sourceArtifact": "vectordrawable-animated-1.1.0-api.jar"
+    },
+    {
+        "file": "ffa7b07e41fa-versionedparcelable-1.1.1-api.jar",
+        "sha256": "ffa7b07e41fa6e83e9f6f7dedd7b3a7f084e33420fa2b0f61599a3da816d170c",
+        "sourceArtifact": "versionedparcelable-1.1.1-api.jar"
+    },
+    {
+        "file": "c6339a1c2cd9-viewpager-1.0.0-api.jar",
+        "sha256": "c6339a1c2cd9cdb25d1c8d5a0019a583450f530717841c9a927e8a76fac367af",
+        "sourceArtifact": "viewpager-1.0.0-api.jar"
+    }
+]
