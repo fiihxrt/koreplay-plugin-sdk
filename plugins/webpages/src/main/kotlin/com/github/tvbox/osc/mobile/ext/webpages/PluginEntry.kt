@@ -26,11 +26,11 @@ import com.github.tvbox.osc.mobile.extension.MobileExtension
 import com.github.tvbox.osc.mobile.extension.NavTab
 
 class PluginEntry : MobileExtension {
-    // The host disposes the tab while showing playback. A live WebView preserves JS-only
-    // episode lists and scroll position that WebView.saveState() cannot reconstruct.
-    private val awaitingReturn = mutableMapOf<LifecycleOwner, SiteLibraryState>()
+    // Tabs leave composition during ordinary navigation. Keep one live browser per host
+    // Activity so DOM state and history survive, and release it when that Activity ends.
+    private val sessions = mutableMapOf<LifecycleOwner, SiteLibraryState>()
     private val onHostDestroyed = LifecycleEventObserver { owner, event ->
-        if (event == Lifecycle.Event.ON_DESTROY) awaitingReturn.remove(owner)?.close()
+        if (event == Lifecycle.Event.ON_DESTROY) sessions.remove(owner)?.close()
     }
 
     override fun register(registry: ExtensionRegistry) {
@@ -42,9 +42,11 @@ class PluginEntry : MobileExtension {
             val surfaceColor = MaterialTheme.colorScheme.surface.toArgb()
             val owner = activity as? LifecycleOwner
             val state = remember(c, owner) {
-                val previous = owner?.let { awaitingReturn.remove(it) }
-                if (owner != null && previous != null) owner.lifecycle.removeObserver(onHostDestroyed)
-                previous ?: SiteLibraryState(c, nav, surfaceColor)
+                if (owner == null) SiteLibraryState(c, nav, surfaceColor)
+                else sessions.getOrPut(owner) {
+                    owner.lifecycle.addObserver(onHostDestroyed)
+                    SiteLibraryState(c, nav, surfaceColor)
+                }
             }
             val browser = state.controller
             SideEffect {
@@ -59,16 +61,11 @@ class PluginEntry : MobileExtension {
                     callback.isEnabled = false
                     try { activity?.onBackPressed() } finally { callback.isEnabled = true }
                 }
-                state.controller?.awaitingHostReturn = false
                 dispatcher?.addCallback(callback)
                 onDispose {
                     callback.remove()
                     state.parentBack = null
-                    if (owner != null && owner.lifecycle.currentState != Lifecycle.State.DESTROYED &&
-                        state.controller?.awaitingHostReturn == true) {
-                        awaitingReturn.put(owner, state)?.takeUnless { it === state }?.close()
-                        owner.lifecycle.addObserver(onHostDestroyed)
-                    } else state.close()
+                    if (owner == null) state.close()
                 }
             }
             key(state) {

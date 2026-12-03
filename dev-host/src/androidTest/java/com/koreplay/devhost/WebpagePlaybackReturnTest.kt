@@ -24,12 +24,14 @@ import androidx.test.platform.app.InstrumentationRegistry
 import fi.iki.elonen.NanoHTTPD
 import org.json.JSONArray
 import org.json.JSONObject
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 @SdkSuppress(minSdkVersion = 29)
 class WebpagePlaybackReturnTest {
@@ -62,6 +64,36 @@ class WebpagePlaybackReturnTest {
             }
             device.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
             waitForJs("location.pathname", "\"/\"")
+        }
+    }
+
+    @Test fun tabSwitchKeepsTheLiveDocumentUntilExplicitRefresh() {
+        val requests = AtomicInteger()
+        withSite("""<html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+            <body style="height:600vh"><input id="draft"></body></html>""",
+            onRequest = { if (it == "/episodes") requests.incrementAndGet() },
+        ) {
+            js("location.assign('/episodes')")
+            waitForJs("location.pathname === '/episodes' && document.readyState === 'complete' && !!window.fm", "true")
+            val web = requireNotNull(liveBrowser())
+            js("window.selectedEpisode = 7; document.querySelector('#draft').value = 'unfinished'; scrollTo(0, 400)")
+            waitForJs("scrollY > 0", "true")
+            val position = js("scrollY")
+            for (tab in listOf("首页", "设置", "计算器")) {
+                app.onNodeWithText(tab).performClick()
+                app.waitUntil(5_000) { liveBrowser() == null }
+                app.onNodeWithText("网页").performClick()
+                app.waitUntil(5_000) { liveBrowser() != null }
+                assertSame(web, liveBrowser())
+                assertEquals("\"/episodes\"", js("location.pathname"))
+                assertEquals("7", js("window.selectedEpisode"))
+                assertEquals("\"unfinished\"", js("document.querySelector('#draft').value"))
+                assertEquals(position, js("scrollY"))
+                assertEquals(1, requests.get())
+            }
+            app.onNodeWithContentDescription("刷新网页").performClick()
+            app.waitUntil(5_000) { requests.get() == 2 }
+            waitForJs("typeof window.selectedEpisode", "\"undefined\"")
         }
     }
 
@@ -156,10 +188,12 @@ class WebpagePlaybackReturnTest {
         }
     }
 
-    private fun withSite(html: String, test: (String) -> Unit) {
+    private fun withSite(html: String, onRequest: (String) -> Unit = {}, test: (String) -> Unit) {
         val server = object : NanoHTTPD("127.0.0.1", 0) {
-            override fun serve(session: IHTTPSession): Response = newFixedLengthResponse(
-                Response.Status.OK, "text/html", html)
+            override fun serve(session: IHTTPSession): Response {
+                onRequest(session.uri)
+                return newFixedLengthResponse(Response.Status.OK, "text/html", html)
+            }
         }
         val prefs = app.activity.getSharedPreferences("webpages.library", Context.MODE_PRIVATE)
         val keys = listOf("sites", "selected", "default")

@@ -85,7 +85,6 @@ internal class BrowserController(
     @Volatile private var navigationInset = 0f
     private var fullPage = false
     private var backSequence = 0
-    var awaitingHostReturn = false
     private var pendingBack = 0
     private var closed = false
     private var fullVideo: View? = null
@@ -272,7 +271,8 @@ internal class BrowserController(
                 return WebTransport.message(422, "text/plain", "不支持此分享地址")
         }
         val task = FutureTask { !closed && frame.isAttachedToWindow && apply(op, data) }
-        if (!stage.post(task)) return WebTransport.message(410, "text/plain", "页面已关闭")
+        // Detached cached pages must not queue navigation for the next time the tab opens.
+        if (stage.handler?.post(task) != true) return WebTransport.message(410, "text/plain", "页面已关闭")
         val accepted: Boolean
         try {
             accepted = task.get(4, TimeUnit.SECONDS)
@@ -334,7 +334,6 @@ internal class BrowserController(
         }
         if (op == "push" || op == "direct" || op == "vod" || op == "search") {
             pendingBack = 0
-            awaitingHostReturn = true
         }
         return true
     }
