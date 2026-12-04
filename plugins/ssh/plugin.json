@@ -1,0 +1,9 @@
+{
+  "pluginId": "ssh",
+  "pluginVersion": "0.3.0",
+  "title": "SSH 管理",
+  "description": "管理多台 SSH 主机、使用交互终端、监控系统资源、浏览和传输文件、编辑代码及管理 Docker 容器。",
+  "requires": ["ui"],
+  "capabilities": ["ssh.connect", "ssh.terminal", "sftp.browse", "sftp.edit", "sftp.download", "sftp.upload", "sftp.organize", "ssh.metrics", "docker.manage"],
+  "abis": ["arm64-v8a", "armeabi-v7a"]
+}

@@ -1,0 +1,47 @@
+import java.security.MessageDigest
+import java.util.zip.GZIPOutputStream
+
+// The distribution task ships only DEX. Keep the local page (including both MIT
+// notices) in Kotlin string constants small enough for the JVM constant pool.
+def pageDir = file('terminal')
+def xterm = file('terminal/vendor/xterm-6.0.0')
+def fit = file('terminal/vendor/addon-fit-0.11.0/addon-fit.js')
+def notices = files('licenses/xterm-6.0.0.txt', 'licenses/xterm-addon-fit-0.11.0.txt')
+def generated = layout.buildDirectory.dir('generated/terminal/kotlin')
+def packPage = tasks.register('embedTerminalPage') {
+    inputs.dir(pageDir)
+    inputs.files(notices)
+    inputs.file(file('terminal.gradle'))
+    outputs.dir(generated)
+    doLast {
+        def read = { File f -> f.getText('UTF-8').replace('\r\n', '\n') }
+        def scripts = [new File(xterm, 'xterm.js'), fit, new File(pageDir, 'console.js')].collect {
+            read(it).replaceAll(/(?m)^\/\/# sourceMappingURL=.*$/, '')
+        }.join('\n;\n')
+        if (scripts.toLowerCase(Locale.ROOT).contains('</script')) throw new GradleException('Unsafe inline script terminator')
+        def digest = MessageDigest.getInstance('SHA-256').digest(scripts.getBytes('UTF-8')).encodeBase64().toString()
+        def page = read(new File(pageDir, 'index.html'))
+            .replace('@@NOTICES@@', notices.files.collect(read).join('\n'))
+            .replace('@@STYLE@@', read(new File(xterm, 'xterm.css')))
+            .replace('@@SCRIPT_HASH@@', digest)
+            .replace('@@SCRIPT@@', scripts)
+        def compressed = new ByteArrayOutputStream()
+        new GZIPOutputStream(compressed).withCloseable { it.write(page.getBytes('UTF-8')) }
+        def encoded = compressed.toByteArray().encodeBase64().toString()
+        def output = generated.get().file('com/github/tvbox/osc/mobile/ext/ssh/TerminalPageData.kt').asFile
+        output.parentFile.mkdirs()
+        output.withWriter('UTF-8') { w ->
+            w.println 'package com.github.tvbox.osc.mobile.ext.ssh'
+            w.println 'internal object TerminalPageData {'
+            w.println '    fun encoded(): String {'
+            w.println "        val data = StringBuilder(${encoded.length()})"
+            for (int i = 0; i < encoded.length(); i += 16000) {
+                w.println '        data.append("' + encoded.substring(i, Math.min(i + 16000, encoded.length())) + '")'
+            }
+            w.println '        return data.toString()'
+            w.println '    }'
+            w.println '}'
+        }
+    }
+}
+kotlin.sourceSets.main.kotlin.srcDir(packPage)

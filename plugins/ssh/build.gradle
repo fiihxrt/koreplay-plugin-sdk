@@ -1,0 +1,64 @@
+// Use the Java 8 sources; the upstream multi-release JAR also contains desktop-only providers.
+def jschSources = configurations.create('jschSources') {
+    canBeConsumed = false
+    transitive = false
+}
+dependencies.add(jschSources.name, 'com.github.mwiede:jsch:2.28.9:sources@jar')
+
+def transportPackage = 'com.github.tvbox.osc.mobile.ext.ssh.transport.jsch'
+def transportPath = transportPackage.replace('.', '/')
+def sourceDir = layout.buildDirectory.dir('generated/jsch/java')
+def generateTransport = tasks.register('relocateJschSources', Sync) {
+    from({ zipTree(jschSources.singleFile) }) {
+        include 'com/jcraft/jsch/**/*.java'
+        eachFile { path = path.replace('com/jcraft/jsch', transportPath) }
+        filteringCharset = 'UTF-8'
+        filter { line -> line.replace('com.jcraft.jsch', transportPackage) }
+    }
+    includeEmptyDirs = false
+    into sourceDir
+    def profile = file('android-jsch.gradle')
+    inputs.file profile
+    doLast {
+        def config = sourceDir.get().file(transportPath + '/JSch.java').asFile
+        config.setText(androidJschProfile(config.getText('UTF-8'), transportPackage), 'UTF-8')
+        def sftp = sourceDir.get().file(transportPath + '/ChannelSftp.java').asFile
+        sftp.setText(androidSftpProfile(sftp.getText('UTF-8')), 'UTF-8')
+        // RFC 4254 section 6.7 specifies want_reply=false for window-change. Waiting for a
+        // reply on every Android keyboard resize can block all subsequent input for 8 seconds.
+        def resize = sourceDir.get().file(transportPath + '/RequestWindowChange.java').asFile
+        def upstream = resize.getText('UTF-8')
+        def marker = 'super.request(session, channel);'
+        if (upstream.count(marker) != 1) throw new GradleException('Review JSch window-change semantics')
+        resize.setText(upstream.replace(marker, marker + '\n    setReply(false);'), 'UTF-8')
+    }
+}
+apply from: 'android-jsch.gradle'
+
+// Compile the transitive Java source closure of JSch and the selected class literals.
+// This excludes optional providers, desktop SSH agents, and newer-JDK implementations.
+def transportClasses = tasks.register('compileJsch', JavaCompile) {
+    dependsOn generateTransport
+    source sourceDir.map { it.file(transportPath + '/JSch.java') }
+    inputs.dir sourceDir
+    options.sourcepath = files(sourceDir)
+    options.release = 8
+    options.encoding = 'UTF-8'
+    options.incremental = false
+    options.compilerArgs.add('-implicit:class')
+    classpath = files()
+    destinationDirectory = layout.buildDirectory.dir('classes/jsch')
+}
+def transportOutput = files(transportClasses.flatMap { it.destinationDirectory })
+sourceSets.main.output.classesDirs.from(transportOutput)
+dependencies { compileOnly transportOutput }
+tasks.named('classes') { dependsOn transportClasses }
+tasks.named('jar') { from('licenses') { into 'META-INF/licenses' } }
+
+tasks.named('dexPlugin', JavaExec) {
+    def rules = file('jsch-rules.pro')
+    inputs.file rules
+    argumentProviders.add({ ['--pg-conf', rules.absolutePath] } as CommandLineArgumentProvider)
+}
+
+apply from: 'terminal.gradle'

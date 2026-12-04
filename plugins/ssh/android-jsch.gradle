@@ -1,0 +1,75 @@
+// Keep the upstream protocol and JCA implementations. Limit the configuration table to
+// the providers and algorithms available to this password/SFTP client on Android API 26.
+ext.androidJschProfile = { String source, String pkg ->
+    def ciphers = 'aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes256-ctr'
+    def macs = 'hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha2-256,hmac-sha2-512'
+    def hostKeys = 'ecdsa-sha2-nistp256,rsa-sha2-512,rsa-sha2-256'
+    def defaults = [kex: 'ecdh-sha2-nistp256', server_host_key: hostKeys,
+                    'cipher.c2s': ciphers, 'cipher.s2c': ciphers, 'mac.c2s': macs, 'mac.s2c': macs,
+                    'compression.c2s': 'none', 'compression.s2c': 'none', PreferredAuthentications: 'password',
+                    ca_signature_algorithms: '', PubkeyAcceptedAlgorithms: '', FingerprintHash: 'sha256',
+                    CheckCiphers: '', CheckMacs: '', CheckKexes: '', CheckSignatures: '']
+    // KnownHosts always constructs HMAC-SHA1 for the OpenSSH hashed hostname format.
+    def providers = (ciphers + ',' + macs + ',' + hostKeys).tokenize(',') + ['ecdh-sha2-nistp256',
+            'ecdh-sha2-nistp', 'sha-256', 'sha256', 'random', 'hmac-sha1', 'userauth.none', 'userauth.password']
+    def expected = (defaults.keySet() + providers) as Set
+    def seen = [] as Set
+    def settings = ~/config\.put\("([^"]+)",\s*(?:Util\.getSystemProperty\("[^"]+",\s*"([^"]*)"\)|"([^"]*)")\);/
+    def result = source.replaceAll(settings) { entry, key, defaultValue, literal ->
+        if (defaults.containsKey(key)) {
+            seen.add(key)
+            return "config.put(\"${key}\", \"${defaults[key]}\");"
+        }
+        if (literal?.startsWith(pkg + '.')) {
+            if (!providers.contains(key)) return ''
+            seen.add(key)
+            // A class literal also makes javac resolve each reflectively loaded implementation.
+            return "config.put(\"${key}\", ${literal}.class.getName());"
+        }
+        return entry
+    }
+    if (seen != expected) throw new GradleException('Missing upstream JSch settings: ' + (expected - seen))
+    return result
+}
+
+// SSH_FXP_RENAME (v3) rejects an existing destination. Keep JSch's POSIX replacement
+// for saving edited files and expose the standard operation for moves and new uploads.
+ext.androidSftpProfile = { String source ->
+    def signature = 'public void rename(String oldpath, String newpath) throws SftpException {'
+    def send = 'sendRENAME(Util.str2byte(oldpath, fEncoding), Util.str2byte(newpath, fEncoding));'
+    if (source.count(signature) != 1 || source.count(send) != 1) {
+        throw new GradleException('Review SFTP rename semantics before upgrading JSch')
+    }
+    source.replace(signature, signature + '''
+    rename(oldpath, newpath, true);
+  }
+
+  // A single OPEN with CREAT|EXCL reserves the name without truncating any existing file.
+  // This entry point takes a literal path as returned by the directory listing.
+  public void createEmptyExclusive(String path) throws SftpException {
+    try {
+      ((MyPipedInputStream) io_in).updateReadSide();
+      sendOPEN(Util.str2byte(remoteAbsolutePath(path), fEncoding), SSH_FXF_WRITE | SSH_FXF_CREAT | SSH_FXF_EXCL);
+      Header reply = header(buf, new Header());
+      fill(buf, reply.length);
+      if (reply.type == SSH_FXP_STATUS) throwStatusError(buf, buf.getInt());
+      if (reply.type != SSH_FXP_HANDLE) throw new SftpException(SSH_FX_FAILURE, "Expected SFTP file handle");
+      _sendCLOSE(buf.getString(), reply);
+    } catch (SftpException e) {
+      throw e;
+    } catch (Exception e) {
+      throw new SftpException(SSH_FX_FAILURE, "Could not create file", e);
+    }
+  }
+
+  public void renameNoReplace(String oldpath, String newpath) throws SftpException {
+    rename(oldpath, newpath, false);
+  }
+
+  private void rename(String oldpath, String newpath, boolean allowReplacement) throws SftpException {''')
+        .replace(send, '''if (allowReplacement) {
+        sendRENAME(Util.str2byte(oldpath, fEncoding), Util.str2byte(newpath, fEncoding));
+      } else {
+        sendPacketPath(SSH_FXP_RENAME, Util.str2byte(oldpath, fEncoding), Util.str2byte(newpath, fEncoding), null);
+      }''')
+}
