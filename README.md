@@ -41,6 +41,7 @@ adb shell am start -n com.koreplay.pluginstudio/com.koreplay.devhost.MainActivit
 | `plugins/demo/` | 计算器示例。Tab 和设置页共用草稿与上次结果，另有详情页签和播放回调示例 |
 | `plugins/webpages/` | 网页插件。Kotlin 注册入口，Java 管理 WebView，JS 实现网页桥接 |
 | [`plugins/ssh/`](plugins/ssh/README.md) | 设置页的 SSH 管理工具。支持多主机会话、交互终端、资源概览、Docker 容器管理、远程代码编辑和 SFTP 上传下载 |
+| [`plugins/catzip/`](plugins/catzip/README.md) | 设置页的猫源 ZIP 导入工具。校验 index.js/index.config.js 与 md5 后解压为本地 Node 猫源目录，记住 zip 路径可一键重新导入新版 |
 | `dev-host/` | 可安装的 Android 调试宿主、真实 Compose 导航和设备测试 |
 | `sdk/` | 共享的宿主 API、编译依赖、发行接口快照和 DEX 编译器 |
 | `gradle/plugin/` | 共享的编译、DEX 接口校验、审核包生成和脚手架任务 |
