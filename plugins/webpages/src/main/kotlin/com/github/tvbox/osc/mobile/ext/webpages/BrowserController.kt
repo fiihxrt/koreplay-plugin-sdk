@@ -162,7 +162,7 @@ internal class BrowserController(
         settings.allowContentAccess = false
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, false)
-        net = WebTransport(site, settings.userAgentString)
+        net = WebTransport(host, site, settings.userAgentString)
         webView.webViewClient = object : WebViewClient() {
             override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
                 canGoBackState.value = view.canGoBack()
@@ -215,6 +215,7 @@ internal class BrowserController(
     private fun sameOrigin(uri: Uri): Boolean = site.owns(HttpUrl.parse(uri.toString()))
 
     fun reload() {
+        net.resetConnections()
         if (webView.url == null) webView.loadUrl(site.url.toString()) else webView.reload()
     }
 

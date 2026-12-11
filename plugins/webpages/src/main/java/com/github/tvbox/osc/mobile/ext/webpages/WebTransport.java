@@ -1,12 +1,24 @@
 package com.github.tvbox.osc.mobile.ext.webpages;
 
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.webkit.WebResourceResponse;
 import java.io.*;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.NetworkInterface;
+import java.net.Proxy;
+import java.net.ProxySelector;
+import java.net.SocketAddress;
+import java.net.URI;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import okhttp3.*;
 import org.json.JSONObject;
 
@@ -15,51 +27,258 @@ final class WebTransport {
     final Site site;
     final OkHttpClient client;
     private final String agent;
+    private final Dns systemDns;
+    private final Supplier<ProxySelector> proxySelectorProvider;
+    private final BooleanSupplier vpnActive;
+    private final ThreadLocal<Set<String>> activeProxyHosts = new ThreadLocal<>();
     private volatile boolean closed;
     private static final Set<String> HEADERS = new HashSet<>(
         Arrays.asList("accept", "accept-language", "content-type", "user-agent", "referer", "origin", "range"));
 
-    WebTransport(Site site, String agent) {
+    WebTransport(Context context, Site site, String agent) {
+        this(site, agent, Dns.SYSTEM, ProxySelector::getDefault, () -> detectVpn(context));
+    }
+
+    WebTransport(
+        Site site,
+        String agent,
+        Dns systemDns,
+        Supplier<ProxySelector> proxySelectorProvider,
+        BooleanSupplier vpnActive) {
         this.site = site;
         this.agent = agent;
+        this.systemDns = systemDns;
+        this.proxySelectorProvider = proxySelectorProvider;
+        this.vpnActive = vpnActive;
+        ProxySelector dynamicProxySelector = new ProxySelector() {
+            @Override
+            public List<Proxy> select(URI uri) {
+                List<Proxy> proxies = selectProxies(uri);
+                Set<String> hosts = null;
+                for (Proxy proxy : proxies) {
+                    String host = proxyHost(proxy);
+                    if (host != null) {
+                        if (hosts == null)
+                            hosts = new HashSet<>();
+                        hosts.add(host);
+                    }
+                }
+                if (hosts == null)
+                    activeProxyHosts.remove();
+                else
+                    activeProxyHosts.set(hosts);
+                return proxies;
+            }
+
+            @Override
+            public void connectFailed(URI uri, SocketAddress sa, IOException ioe) {
+                ProxySelector delegate = proxySelectorProvider.get();
+                if (delegate != null)
+                    delegate.connectFailed(uri, sa, ioe);
+            }
+        };
         client = new OkHttpClient.Builder()
                      .followRedirects(false)
                      .followSslRedirects(false)
-                     .dns(host -> {
-                         List<InetAddress> ips = Dns.SYSTEM.lookup(host);
-                         boolean chosenLocal = site.getUrl().host().equals(host)
-                             && (host.equals("localhost") || host.indexOf(':') >= 0 || host.matches("[0-9.]+"));
-                         if (!chosenLocal)
-                             for (InetAddress ip : ips) {
-                                 byte[] bytes = ip.getAddress();
-                                 if (ip.isAnyLocalAddress() || ip.isLoopbackAddress() || ip.isLinkLocalAddress()
-                                     || ip.isSiteLocalAddress() || ip.isMulticastAddress()
-                                     || (bytes.length == 16 && (bytes[0] & 0xfe) == 0xfc)
-                                     || (bytes.length == 4
-                                         && ((bytes[0] & 255) == 0
-                                             || ((bytes[0] & 255) == 100 && (bytes[1] & 0xc0) == 64))))
-                                     throw new UnknownHostException("Private address");
-                             }
-                         return ips;
-                     })
+                     .proxySelector(dynamicProxySelector)
+                     .dns(this::lookupHost)
                      .connectTimeout(10, TimeUnit.SECONDS)
                      .readTimeout(25, TimeUnit.SECONDS)
                      .build();
     }
-    boolean allowed(HttpUrl url) {
-        return url != null && url.username().isEmpty() && url.password().isEmpty()
-            && (site.owns(url) || (url.isHttps() && url.port() == 443 && !site.getUrl().host().equals(url.host())));
+
+    private List<Proxy> selectProxies(URI uri) {
+        ProxySelector delegate = proxySelectorProvider.get();
+        List<Proxy> proxies = null;
+        if (delegate != null && uri != null) {
+            try {
+                proxies = delegate.select(uri);
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        if (proxies == null || proxies.isEmpty())
+            return Collections.singletonList(Proxy.NO_PROXY);
+        return proxies;
     }
+
+    private boolean usesProxy(HttpUrl url) {
+        for (Proxy proxy : selectProxies(url.uri())) {
+            if (proxy != null && proxy.type() != Proxy.Type.DIRECT)
+                return true;
+        }
+        return false;
+    }
+
+    private static String proxyHost(Proxy proxy) {
+        if (proxy == null || proxy.type() == Proxy.Type.DIRECT)
+            return null;
+        SocketAddress address = proxy.address();
+        if (!(address instanceof InetSocketAddress))
+            return null;
+        InetSocketAddress isa = (InetSocketAddress) address;
+        InetAddress inet = isa.getAddress();
+        String host = inet == null ? isa.getHostName() : inet.getHostAddress();
+        return host == null ? null : host.toLowerCase(Locale.ROOT);
+    }
+
+    private List<InetAddress> lookupHost(String host) throws UnknownHostException {
+        if (host == null || host.isEmpty())
+            throw new UnknownHostException("Empty host");
+        String normalized = host.toLowerCase(Locale.ROOT);
+        Set<String> proxyHosts = activeProxyHosts.get();
+        if (proxyHosts != null && proxyHosts.contains(normalized))
+            return systemDns.lookup(host);
+
+        boolean chosenLocal = site.getUrl().host().equalsIgnoreCase(normalized)
+            && (normalized.equals("localhost") || normalized.indexOf(':') >= 0 || normalized.matches("[0-9.]+"));
+        if (chosenLocal)
+            return systemDns.lookup(host);
+
+        if (isLocalOrPrivateLiteralHost(normalized))
+            throw new UnknownHostException("Private address");
+
+        List<InetAddress> ips = systemDns.lookup(host);
+        boolean vpn = vpnActive.getAsBoolean();
+        List<InetAddress> allowedIps = new ArrayList<>(ips.size());
+        for (InetAddress ip : ips) {
+            if (vpn ? !isAlwaysBlockedAddress(ip) : !isPrivateAddress(ip))
+                allowedIps.add(ip);
+        }
+        if (allowedIps.isEmpty())
+            throw new UnknownHostException("Private address");
+        return allowedIps;
+    }
+
+    static boolean isAlwaysBlockedAddress(InetAddress ip) {
+        byte[] bytes = ip.getAddress();
+        return ip.isAnyLocalAddress()
+            || ip.isLoopbackAddress()
+            || ip.isLinkLocalAddress()
+            || ip.isMulticastAddress()
+            || (bytes.length == 4 && (bytes[0] & 255) == 0);
+    }
+
+    static boolean isPrivateAddress(InetAddress ip) {
+        if (isAlwaysBlockedAddress(ip))
+            return true;
+        byte[] bytes = ip.getAddress();
+        return ip.isSiteLocalAddress()
+            || (bytes.length == 16 && (bytes[0] & 0xfe) == 0xfc)
+            || (bytes.length == 4 && (bytes[0] & 255) == 100 && (bytes[1] & 0xc0) == 64);
+    }
+
+    static boolean isLocalOrPrivateLiteralHost(String host) {
+        if (host == null || host.isEmpty())
+            return true;
+        String h = host.toLowerCase(Locale.ROOT);
+        if (h.startsWith("[") && h.endsWith("]"))
+            h = h.substring(1, h.length() - 1);
+        if (h.equals("localhost") || h.endsWith(".localhost"))
+            return true;
+        byte[] ipv4 = parseIpv4Literal(h);
+        if (ipv4 != null) {
+            try {
+                return isPrivateAddress(InetAddress.getByAddress(ipv4));
+            } catch (UnknownHostException ignored) {
+                return true;
+            }
+        }
+        if (h.indexOf(':') >= 0) {
+            try {
+                return isPrivateAddress(InetAddress.getByName(h));
+            } catch (UnknownHostException ignored) {
+                return true;
+            }
+        }
+        int lastDot = h.lastIndexOf('.');
+        String lastLabel = lastDot >= 0 ? h.substring(lastDot + 1) : h;
+        return lastLabel.matches("[0-9]+") || lastLabel.matches("0x[0-9a-f]+");
+    }
+
+    private static byte[] parseIpv4Literal(String host) {
+        String[] parts = host.split("\\.", -1);
+        if (parts.length != 4)
+            return null;
+        byte[] out = new byte[4];
+        for (int i = 0; i < 4; i++) {
+            String part = parts[i];
+            if (part.isEmpty() || part.length() > 3)
+                return null;
+            int value = 0;
+            for (int j = 0; j < part.length(); j++) {
+                char c = part.charAt(j);
+                if (c < '0' || c > '9')
+                    return null;
+                value = value * 10 + (c - '0');
+            }
+            if (value > 255)
+                return null;
+            out[i] = (byte) value;
+        }
+        return out;
+    }
+
+    private static boolean detectVpn(Context context) {
+        if (context != null) {
+            try {
+                ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+                if (cm != null) {
+                    Network active = cm.getActiveNetwork();
+                    if (active != null) {
+                        NetworkCapabilities caps = cm.getNetworkCapabilities(active);
+                        if (caps != null)
+                            return caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN);
+                    }
+                }
+            } catch (SecurityException ignored) {
+                // Hosts without ACCESS_NETWORK_STATE fall back to active TUN interface inspection.
+            } catch (Throwable ignored) {
+            }
+        }
+        try {
+            Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
+            while (interfaces != null && interfaces.hasMoreElements()) {
+                NetworkInterface iface = interfaces.nextElement();
+                if (!iface.isUp() || iface.isLoopback())
+                    continue;
+                String name = iface.getName();
+                if (name != null) {
+                    String lower = name.toLowerCase(Locale.ROOT);
+                    if (lower.startsWith("tun") || lower.startsWith("ppp")
+                        || lower.startsWith("wg") || lower.startsWith("utun"))
+                        return true;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    boolean allowed(HttpUrl url) {
+        if (url == null || !url.username().isEmpty() || !url.password().isEmpty())
+            return false;
+        if (site.owns(url))
+            return true;
+        return url.isHttps() && url.port() == 443
+            && !site.getUrl().host().equalsIgnoreCase(url.host())
+            && !isLocalOrPrivateLiteralHost(url.host());
+    }
+
     boolean playbackTarget(HttpUrl target) throws UnknownHostException {
         if (target == null || !target.username().isEmpty() || !target.password().isEmpty())
             return false;
         if (site.owns(target))
             return true;
-        if (site.getUrl().host().equals(target.host()) || (target.port() != 443 && target.port() != 80))
+        if (site.getUrl().host().equalsIgnoreCase(target.host()) || (target.port() != 443 && target.port() != 80))
             return false;
+        if (isLocalOrPrivateLiteralHost(target.host()))
+            return false;
+        if (usesProxy(target))
+            return true;
         client.dns().lookup(target.host());
         return true;
     }
+
     Response fetch(String target, String method, JSONObject headers, String body, boolean document)
         throws IOException {
         HttpUrl url = HttpUrl.parse(target);
@@ -79,7 +298,12 @@ final class WebTransport {
                 }
             }
             RequestBody payload = method.equals("POST") ? RequestBody.create(null, body) : null;
-            Response response = client.newCall(request.method(method, payload).build()).execute();
+            Response response;
+            try {
+                response = client.newCall(request.method(method, payload).build()).execute();
+            } finally {
+                activeProxyHosts.remove();
+            }
             if (!response.isRedirect())
                 return response;
             String next = response.header("Location");
@@ -189,6 +413,11 @@ final class WebTransport {
             response.close();
             throw failure;
         }
+    }
+    void resetConnections() {
+        if (closed || client.connectionPool().idleConnectionCount() == 0)
+            return;
+        new Thread(() -> client.connectionPool().evictAll(), "webpages-evict").start();
     }
     void close() {
         closed = true;
