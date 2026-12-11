@@ -1,0 +1,17 @@
+{
+  "pluginId": "catzip",
+  "pluginVersion": "1.0.0",
+  "title": "猫源 ZIP 导入",
+  "description": "导入本地猫源 ZIP 压缩包：校验 index.js/index.config.js 与 md5，解压为本地 Node 猫源目录，记住路径一键重新导入新版",
+  "requires": [
+    "ui"
+  ],
+  "capabilities": [
+    "catzip.import",
+    "catzip.reimport"
+  ],
+  "abis": [
+    "arm64-v8a",
+    "armeabi-v7a"
+  ]
+}
